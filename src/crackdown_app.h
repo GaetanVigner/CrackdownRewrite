@@ -1,5 +1,7 @@
 #pragma once
 
+#include <any360/sys/version.h>
+
 #include <algorithm>
 #include <array>
 #include <cstdlib>
@@ -177,7 +179,7 @@ class CrackdownApp : public rex::ReXApp {
   std::optional<rex::PathConfig> OnFinalizePaths(const rex::PathConfig& defaults,
                                                  std::function<void(rex::PathConfig)> resume) override {
     if (window()) {
-      window()->SetTitle(kWindowTitle);
+      window()->SetTitle(any360::sys::WindowTitle(kWindowTitle));
     }
     crackdown::ApplyWindowIcon();
     game_settings_.CaptureLateRegistered();

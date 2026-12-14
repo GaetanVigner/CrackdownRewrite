@@ -19,6 +19,7 @@
 #endif
 
 #include <any360/gfx/frame_counter.h>
+#include <any360/sys/version.h>
 #include <rex/hook.h>
 #include <rex/logging.h>
 #include <rex/kernel/xboxkrnl/video.h>
@@ -72,7 +73,7 @@ void UpdateTitle() {
   const std::string title = ComposeWindowTitle(game, render_resolution);
   if (title != g_shown_title) {
     g_shown_title = title;
-    g_window->SetTitle(title);
+    g_window->SetTitle(any360::sys::WindowTitle(title));
   }
 }
 
