@@ -1,6 +1,6 @@
 # Crackdown: rewrite progress
 
-Generated on 2026-11-27 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-14 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.810 (08b8b750). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -9,12 +9,12 @@ Generated on 2026-11-27 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
 | System calls on `any360::sys` | 248 | 248 | 100% | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; no call reaches ReXGlue's kernel then |
-| Graphics on `any360::gfx` (GPU features Any360 handles) | 283 | 323 | 88% | opt-in on `main`: `--any360_gpu=true` (resolution scale, host MSAA, pipeline cache); 160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti |
+| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 285 | 100% | opt-in on `main`: `--any360_gpu=true` (resolution scale, host MSAA, pipeline cache); 160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
 | Game functions rewritten in C++ | 278 | 29,344 | 0.9% | 29 more verified against the original in the sandbox |
 | Library functions (SDK, middleware) replaced | 290 | 6,574 | 4.4% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 5,301 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 40,606 | 2,667,844 | 1.5% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 40,608 | 2,667,844 | 1.5% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -293,16 +293,16 @@ What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a titl
 
 | Family | Native | Not yet | Total |
 |---|---|---|---|
-| command processor | 43 | 7 | 50 |
-| primitive types | 11 | 8 | 19 |
-| render features | 54 | 1 | 55 |
+| command processor | 43 | 0 | 43 |
+| primitive types | 11 | 0 | 11 |
+| render features | 55 | 0 | 55 |
 | render target formats | 14 | 0 | 14 |
 | shader ALU scalar | 50 | 0 | 50 |
 | shader ALU vector | 30 | 0 | 30 |
 | shader control flow | 16 | 0 | 16 |
 | shader fetch | 9 | 0 | 9 |
-| texture formats | 41 | 23 | 64 |
-| vertex formats | 15 | 1 | 16 |
+| texture formats | 42 | 0 | 42 |
+| vertex formats | 15 | 0 | 15 |
 
 ## Game code
 
@@ -317,19 +317,19 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 822xxxxx | game | 2,435 | 256,713 | 28 | 0 | 2,407 | 1.1% |
 | code 826xxxxx | game | 3,363 | 222,656 | 24 | 29 | 3,310 | 0.7% |
 | code 821xxxxx | game | 3,871 | 210,799 | 41 | 0 | 3,830 | 1.1% |
-| Havok Physics | middleware | 2,699 | 191,551 | 25 | 0 | 2,674 | 0.9% |
+| Havok Physics | middleware | 2,699 | 191,558 | 25 | 0 | 2,674 | 0.9% |
 | code 82Bxxxxx | game | 6,519 | 101,666 | 24 | 0 | 6,495 | 0.4% |
-| Kynapse (AI) | middleware | 947 | 56,021 | 3 | 0 | 944 | 0.3% |
-| code 82Axxxxx | game | 1,064 | 50,916 | 4 | 0 | 1,060 | 0.4% |
+| Kynapse (AI) | middleware | 947 | 56,019 | 3 | 0 | 944 | 0.3% |
+| code 82Axxxxx | game | 1,064 | 50,869 | 4 | 0 | 1,060 | 0.4% |
 | SpeedTree | middleware | 560 | 42,091 | 10 | 0 | 550 | 1.8% |
-| C runtime (CRT) | library | 595 | 41,901 | 30 | 0 | 565 | 5.0% |
+| C runtime (CRT) | library | 595 | 41,884 | 30 | 0 | 565 | 5.0% |
 | XDK D3D runtime | library | 556 | 35,345 | 194 | 132 | 230 | 35% |
 | code 829xxxxx | game | 682 | 33,443 | 5 | 0 | 677 | 0.7% |
 | Lua | middleware | 600 | 30,433 | 2 | 0 | 598 | 0.3% |
 | XDK audio (XAudio, XMA) | library | 484 | 28,795 | 14 | 0 | 470 | 2.9% |
 | code 827xxxxx | game | 366 | 25,239 | 2 | 0 | 364 | 0.5% |
-| XDK Xbox Live and voice (XOnline, XHV) | library | 378 | 21,114 | 5 | 0 | 373 | 1.3% |
-| Massive (in-game advertising) | middleware | 368 | 16,437 | 0 | 0 | 368 | 0% |
+| XDK Xbox Live and voice (XOnline, XHV) | library | 378 | 21,101 | 5 | 0 | 373 | 1.3% |
+| Massive (in-game advertising) | middleware | 368 | 16,509 | 0 | 0 | 368 | 0% |
 | Bink video | middleware | 127 | 16,392 | 1 | 0 | 126 | 0.8% |
 | libpng 1.0.5 and zlib 1.1.4 | library | 194 | 14,367 | 5 | 0 | 189 | 2.6% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 194 | 9,291 | 3 | 0 | 191 | 1.5% |
@@ -897,14 +897,14 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82AB5F10` | C runtime (CRT) | 66 | `CrtMemmove` | crt_native.cpp |
 | `82AB5FD0` | C runtime (CRT) | 15 | `decomp::Sub_82AB5FD0` | decomp/leaf_batch6.cpp |
 | `82AB6010` | C runtime (CRT) | 52 | `MathSin` | crt_native.cpp |
-| `82AB60E0` | C runtime (CRT) | 72 | `MathCos` | crt_native.cpp |
+| `82AB60E0` | C runtime (CRT) | 73 | `MathCos` | crt_native.cpp |
 | `82AB61B8` | C runtime (CRT) | 9 | `CrtWcslen` | crt_native.cpp |
 | `82AB64C0` | C runtime (CRT) | 214 | `MathAtan2` | crt_native.cpp |
 | `82AB66E8` | C runtime (CRT) | 63 | `MathAsin` | crt_native.cpp |
 | `82AB6918` | C runtime (CRT) | 23 | `CrtStrncpy` | crt_native.cpp |
 | `82AB6A08` | C runtime (CRT) | 5 | `CrtToupper` | crt_native.cpp |
 | `82AB9380` | C runtime (CRT) | 15 | `CrtStrchr` | crt_native.cpp |
-| `82AB93C0` | C runtime (CRT) | 51 | `CrtStrstr` | crt_native.cpp |
+| `82AB93C0` | C runtime (CRT) | 56 | `CrtStrstr` | crt_native.cpp |
 | `82AB9440` | C runtime (CRT) | 19 | `CrtStrncmp` | crt_native.cpp |
 | `82AB97F8` | C runtime (CRT) | 19 | `CrtStrncat` | crt_native.cpp |
 | `82AB9C38` | C runtime (CRT) | 17 | `CrtIsnan` | crt_native.cpp |
@@ -914,9 +914,9 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82ABA9D8` | C runtime (CRT) | 5 | `CrtTolower` | crt_native.cpp |
 | `82ABBCE8` | C runtime (CRT) | 8 | `CrtWcscpy` | crt_native.cpp |
 | `82ABD120` | C runtime (CRT) | 25 | `CrtStricmp` | crt_native.cpp |
-| `82ABDE40` | C runtime (CRT) | 161 | `CrtMemset` | crt_native.cpp |
+| `82ABDE40` | C runtime (CRT) | 159 | `CrtMemset` | crt_native.cpp |
 | `82ABDF90` | C runtime (CRT) | 251 | `CrtMemcpy` | crt_native.cpp |
-| `82ABE3B0` | C runtime (CRT) | 79 | `CrtCopyForward` | crt_native.cpp |
+| `82ABE3B0` | C runtime (CRT) | 77 | `CrtCopyForward` | crt_native.cpp |
 | `82AC4430` | C runtime (CRT) | 10 | `CrtSetExp` | crt_native.cpp |
 | `82AC4458` | C runtime (CRT) | 6 | `CrtGetExp` | crt_native.cpp |
 | `82AC4470` | C runtime (CRT) | 13 | `decomp::Sub_82AC4470` | decomp/leaf_batch4.cpp |

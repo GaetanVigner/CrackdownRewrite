@@ -1,6 +1,7 @@
 {
  "title": "Crackdown",
- "date": "2026-11-27",
+ "date": "2026-12-14",
+ "any360": "0.1.810 (08b8b750)",
  "system_calls": {
   "total": 248,
   "any360": 248,
@@ -10,8 +11,8 @@
   "missing": 0
  },
  "gpu_units": {
-  "total": 323,
-  "native": 283,
+  "total": 285,
+  "native": 285,
   "bound": true
  },
  "functions": {
@@ -29,10 +30,10 @@
  },
  "instructions": {
   "total": 2667844,
-  "native": 40606,
+  "native": 40608,
   "verified": 3164,
-  "library": 620600,
-  "middleware": 352116,
-  "recompiled": 1651358
+  "library": 620568,
+  "middleware": 352193,
+  "recompiled": 1651311
  }
 }

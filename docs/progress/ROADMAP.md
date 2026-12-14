@@ -1,6 +1,6 @@
 # Crackdown: roadmap
 
-Generated on 2026-11-27 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-14 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
@@ -17,15 +17,10 @@ Still to do: make it the default renderer (today ReXGlue's Xenos emulation is), 
 - `main` needs an Any360 checkout next to the repository to build (`CRACKDOWN_ANY360_DIR`, by default `../any360`): make it optional, as in The Simpsons Game, or fetched by the build.
 - The game-side draw records (HLE renderer, milestones H1-H4 below) feed a renderer that knows the game's passes instead of translating Xenos commands; they move onto `any360::gfx` once the emulated path is the fallback only.
 
-GPU features `any360::gfx` does not handle yet (40 of 323; none stops this title today, each is one a title may need):
+GPU features `any360::gfx` does not handle yet (0 of 285; none stops this title today, each is one a title may need):
 
 | Family | Features |
 |---|---|
-| command processor | MEM_WRITE_CNTR, COND_EXEC, EVENT_WRITE_CFL, DRAW_INDX_2_BIN, SET_STATE, SET_BIN_BASE_OFFSET, IM_STORE |
-| primitive types | kTriangleWithWFlags, kExplicitMajorModeForceStart, k2DCopyRectListV1, k2DCopyRectListV2, k2DCopyRectListV3, k2DFillRectList, k2DLineStrip, k2DTriStrip |
-| render features | tessellation |
-| texture formats | k_1_REVERSE, k_1, k_8_B, k_16_16_EDRAM, k_8_8_8_8_A, k_16_16_16_16_EDRAM, k_32, k_32_32, k_32_32_32_32, k_32_AS_8, k_32_AS_8_8, k_16_MPEG, k_16_16_MPEG, k_8_INTERLACED, k_32_AS_8_INTERLACED, k_32_AS_8_8_INTERLACED, k_16_INTERLACED, k_16_MPEG_INTERLACED, k_16_16_MPEG_INTERLACED, k_32_32_32_FLOAT, k_DXT3A_AS_1_1_1_1, k_8_8_8_8_GAMMA_EDRAM, k_2_10_10_10_FLOAT_EDRAM |
-| vertex formats | kUndefined |
 
 ## 3. Any360 as the host
 
@@ -47,10 +42,10 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | Library range | Functions | Instructions | Replaced | Verified in the sandbox | Left |
 |---|---|---|---|---|---|
 | XDK D3DX and XGraphics (shader compiler) | 4,171 | 487,670 | 39 | 0 | 4,132 |
-| C runtime (CRT) | 595 | 41,901 | 30 | 0 | 565 |
+| C runtime (CRT) | 595 | 41,884 | 30 | 0 | 565 |
 | XDK D3D runtime | 556 | 35,345 | 194 | 132 | 362 |
 | XDK audio (XAudio, XMA) | 484 | 28,795 | 14 | 0 | 470 |
-| XDK Xbox Live and voice (XOnline, XHV) | 378 | 21,114 | 5 | 0 | 373 |
+| XDK Xbox Live and voice (XOnline, XHV) | 378 | 21,101 | 5 | 0 | 373 |
 | libpng 1.0.5 and zlib 1.1.4 | 194 | 14,367 | 5 | 0 | 189 |
 | XAPI (Win32 layer over the kernel and XAM) | 194 | 9,291 | 3 | 0 | 191 |
 | kernel import thunks | 2 | 6 | 0 | 0 | 2 |
@@ -59,11 +54,11 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 | Middleware | Functions | Instructions |
 |---|---|---|
-| Havok Physics | 2,699 | 191,551 |
-| Kynapse (AI) | 947 | 56,021 |
+| Havok Physics | 2,699 | 191,558 |
+| Kynapse (AI) | 947 | 56,019 |
 | SpeedTree | 560 | 42,091 |
 | Lua | 600 | 30,433 |
-| Massive (in-game advertising) | 368 | 16,437 |
+| Massive (in-game advertising) | 368 | 16,509 |
 | Bink video | 127 | 16,392 |
 
 ## 5. Game code as portable C++
@@ -79,7 +74,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 | code 826xxxxx | 3,339 | 220,850 | 24 | 29 |
 | code 824xxxxx | 3,306 | 253,049 | 47 | 0 |
 | code 822xxxxx | 2,407 | 254,870 | 28 | 0 |
-| code 82Axxxxx | 1,060 | 50,848 | 4 | 0 |
+| code 82Axxxxx | 1,060 | 50,801 | 4 | 0 |
 | code 829xxxxx | 677 | 33,309 | 5 | 0 |
 | code 827xxxxx | 364 | 25,189 | 2 | 0 |
 
