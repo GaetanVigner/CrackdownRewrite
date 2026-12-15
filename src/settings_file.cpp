@@ -76,6 +76,22 @@ bool ReadFile(const std::filesystem::path& file, std::string& text) {
   return !in.bad();
 }
 
+// The key a `key = value` line sets, or empty for comments, blank lines, table headers and anything else.
+std::string_view LineKey(std::string_view line) {
+  const std::string_view content = Trim(line);
+  if (content.empty() || content.front() == '#' || content.front() == '[') {
+    return {};
+  }
+  const size_t equals = content.find('=');
+  return equals == std::string_view::npos ? std::string_view() : Trim(content.substr(0, equals));
+}
+
+constexpr std::string_view kUtf8Bom = "\xEF\xBB\xBF";
+
+constexpr std::string_view kNewFileHeader =
+    "# Crackdown player settings.\n"
+    "# Loaded after crackdown.toml. Remove a line to use the shipped value.\n";
+
 }  // namespace
 
 bool WriteFileAtomic(const std::filesystem::path& file, std::string_view text, std::string* error) {
@@ -172,6 +188,74 @@ SettingsFileResult CheckPlayerSettings(const std::filesystem::path& file) {
   }
   result.state = SettingsFileState::kQuarantined;
   return result;
+}
+
+bool SavePlayerSetting(const std::filesystem::path& file, std::string_view key, std::string_view value,
+                       std::string* error) {
+  std::error_code ec;
+  std::string text;
+  if (std::filesystem::exists(file, ec)) {
+    if (!ReadFile(file, text)) {
+      if (error) {
+        *error = "cannot read " + file.string();
+      }
+      return false;
+    }
+  } else {
+    if (!file.parent_path().empty()) {
+      std::filesystem::create_directories(file.parent_path(), ec);
+    }
+    text = kNewFileHeader;
+  }
+
+  const std::string_view eol = text.find("\r\n") != std::string::npos ? "\r\n" : "\n";
+  std::string setting(key);
+  setting += " = ";
+  setting += value;
+
+  std::string out;
+  out.reserve(text.size() + setting.size() + 2);
+  bool written = false;
+  bool in_table = false;
+  bool first = true;
+  for (std::string_view line : SplitLines(text)) {
+    // A UTF-8 byte order mark stays where it is; it is not part of the first line's key.
+    std::string_view bom;
+    if (first && line.starts_with(kUtf8Bom)) {
+      bom = line.substr(0, kUtf8Bom.size());
+      line.remove_prefix(kUtf8Bom.size());
+    }
+    first = false;
+    out += bom;
+    const std::string_view content = Trim(line);
+    if (!in_table && !content.empty() && content.front() == '[') {
+      if (!written) {
+        out += setting;
+        out += eol;
+        written = true;
+      }
+      in_table = true;
+    }
+    if (!in_table && LineKey(line) == key) {
+      if (written) {
+        continue;  // a duplicate key makes the whole file invalid TOML
+      }
+      const size_t end = line.find_last_not_of("\r\n");
+      out += setting;
+      out += line.substr(end == std::string_view::npos ? 0 : end + 1);
+      written = true;
+      continue;
+    }
+    out += line;
+  }
+  if (!written) {
+    if (!out.empty() && out.back() != '\n') {
+      out += eol;
+    }
+    out += setting;
+    out += eol;
+  }
+  return WriteFileAtomic(file, out, error);
 }
 
 }  // namespace crackdown

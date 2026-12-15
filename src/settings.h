@@ -5,15 +5,12 @@
 #include <map>
 #include <optional>
 #include <span>
-#include <set>
 #include <string>
 #include <string_view>
 
 #include <cstdint>
 
 #include <rex/cvar.h>
-
-#include "trg/settings.h"
 
 #include <functional>
 
@@ -39,12 +36,6 @@ REXCVAR_DECLARE(int32_t, cheat_hidden_orbs_on_map);
 
 namespace crackdown {
 
-// Allowing tearing is VSync Off. Each platform's presenter has its own setting for it.
-#if defined(_WIN32)
-inline constexpr char kTearingSetting[] = "d3d12_allow_variable_refresh_rate_and_tearing";
-#else
-inline constexpr char kTearingSetting[] = "vulkan_allow_present_mode_immediate";
-#endif
 inline constexpr char kFullscreenKey[] = "fullscreen";
 
 // The player's settings file, loaded over the shipped crackdown.toml.
@@ -81,39 +72,5 @@ void ApplyGraphicsAdapter();
 
 // Caps the requested window size to the display the `monitor` setting names. Call before the window exists.
 void FitWindowToDisplay();
-
-using SettingValues = std::map<std::string, std::string, std::less<>>;
-
-// The player's settings file. Edits stay pending until Save().
-class GameSettings final : public trg::SettingsStore {
- public:
-  // The settings file is TOML, so toggles are written as true and false.
-  GameSettings() {
-    true_value = "true";
-    false_value = "false";
-  }
-
-  // Takes the settings in effect now as the saved state.
-  void Capture(const std::filesystem::path& player_file, const std::filesystem::path& shipped_config);
-  // Takes the settings that were not registered at Capture (the Xenos graphics cvars). Call once after
-  // SetupPresentation.
-  void CaptureLateRegistered();
-
-  std::string Get(std::string_view key, std::string_view def = {}) const override;
-  void Set(std::string_view key, std::string value) override;
-  bool Save() override;
-  // Writes the given values at once. Pending edits stay pending, and Reset never touches them.
-  bool SaveNow(const SettingValues& values);
-  // Writes one setting now and keeps its saved and pending values in step.
-  bool SaveNow(std::string_view key, std::string value);
-  void ResetToDefaults() override;
-
- private:
-  std::filesystem::path player_file_;
-  std::filesystem::path shipped_config_;
-  std::map<std::string, std::string> saved_;
-  std::map<std::string, std::string> pending_;
-  std::set<std::string> unregistered_;
-};
 
 }  // namespace crackdown

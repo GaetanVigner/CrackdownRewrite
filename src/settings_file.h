@@ -29,4 +29,10 @@ SettingsFileResult CheckPlayerSettings(const std::filesystem::path& file);
 // Writes through a temporary file in the same folder and renames it over `file`.
 bool WriteFileAtomic(const std::filesystem::path& file, std::string_view text, std::string* error = nullptr);
 
+// Sets `key = value` in the player's settings file and writes it with WriteFileAtomic. The line that holds the key
+// is replaced where it stands (a later duplicate is removed); a new key goes before the first [table]. Every other
+// line is kept as it is. `value` must already be TOML (true, 60, "text"). A missing file is created with a header.
+bool SavePlayerSetting(const std::filesystem::path& file, std::string_view key, std::string_view value,
+                       std::string* error = nullptr);
+
 }  // namespace crackdown

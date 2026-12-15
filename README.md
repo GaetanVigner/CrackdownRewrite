@@ -136,7 +136,6 @@ Besides Any360 under the game, this repository works on **a renderer that knows 
 - Crackdown by Realtime Worlds, published by Microsoft Game Studios (2007).
 - [saulob/crackdown-xbox360-recompiled](https://github.com/saulob/crackdown-xbox360-recompiled), the PC port this repository follows.
 - [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk), the recompiler and runtime (BSD 3-Clause).
-- [TRG Launcher](https://github.com/TekRantGaming/trg-launcher), whose settings store the port keeps (MIT).
 - [Any360](https://github.com/GaetanVigner/Any360) for the system layer, the renderer and the native library functions.
 
 <!-- title_readme:credits end -->

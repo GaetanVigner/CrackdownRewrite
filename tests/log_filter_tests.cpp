@@ -692,10 +692,6 @@ void TestWiring() {
   CHECK(Has(filter, "Windows crash reporting enabled for current log."));
   CHECK(Has(filter, "Crackdown port "));
 
-  const std::string settings = ReadSource("settings.cpp");
-  CHECK(Has(settings, "    \"crackdown_detailed_logging\",\n") ||
-        Has(settings, "    \"crackdown_detailed_logging\",\r\n"));
-
   const std::string header = ReadSource("settings.h");
   CHECK(Has(header, "REXCVAR_DECLARE(bool, crackdown_detailed_logging);"));
 

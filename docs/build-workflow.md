@@ -81,10 +81,7 @@ the host GPU time and its categories, the IssueDraw sections and the errors of e
 
 `package-release.ps1` builds into `build-release\`, stages only the allow-listed files and refuses to continue if
 the staging folder holds game files, saves, logs, settings or local paths. Nothing is published or uploaded.
-The port has no launcher of its own: Any360Launcher activates the game files and starts it with its options. The
-player settings file is read with the settings store kept from TRG Launcher 1.1.0 in `third_party/trg` (MIT,
-`third_party/trg/NOTICE.md` lists what was kept). Upstream TRG Launcher has no license file; get one from its author
-before distributing a package.
+The port has no launcher of its own: Any360Launcher activates the game files and starts it with its options.
 
 Patches with a `.windows` or `.linux` suffix apply only on that platform; unsuffixed patches apply everywhere (since
 2026-10-29 every patch but three Linux ones is unsuffixed).

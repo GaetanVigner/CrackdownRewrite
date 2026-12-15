@@ -2,6 +2,7 @@
 #include "settings_file.h"
 
 using crackdown::CheckPlayerSettings;
+using crackdown::SavePlayerSetting;
 using crackdown::SettingsFileState;
 
 namespace {
@@ -96,6 +97,80 @@ void TestAtomicWrite() {
 
 }  // namespace
 
+// The written file must still parse, and the key must be there once.
+void CheckSetOnce(const std::filesystem::path& file, const char* key) {
+  CHECK(CheckPlayerSettings(file).state == SettingsFileState::kValid);
+  const std::string text = check::ReadText(file);
+  size_t count = 0;
+  for (size_t at = text.find(std::string(key) + " ="); at != std::string::npos;
+       at = text.find(std::string(key) + " =", at + 1)) {
+    ++count;
+  }
+  CHECK(count == 1);
+}
+
+void TestSaveCreatesTheFile() {
+  check::TempDir dir;
+  const auto file = dir.path() / "user" / "settings.toml";
+  CHECK(SavePlayerSetting(file, "fullscreen", "true"));
+  const std::string text = check::ReadText(file);
+  CHECK(text.starts_with("# Crackdown player settings.\n"));
+  CHECK(text.ends_with("\nfullscreen = true\n"));
+  CheckSetOnce(file, "fullscreen");
+}
+
+void TestSaveReplacesInPlaceAndKeepsTheRest() {
+  check::TempDir dir;
+  const auto file = dir.path() / "settings.toml";
+  check::WriteText(file, "# mine\nwindow_width = 1280\nfullscreen=false # was windowed\nmonitor = 2\n");
+  CHECK(SavePlayerSetting(file, "fullscreen", "true"));
+  CHECK(check::ReadText(file) == "# mine\nwindow_width = 1280\nfullscreen = true\nmonitor = 2\n");
+  CHECK(SavePlayerSetting(file, "fullscreen", "false"));
+  CHECK(check::ReadText(file) == "# mine\nwindow_width = 1280\nfullscreen = false\nmonitor = 2\n");
+  CheckSetOnce(file, "fullscreen");
+}
+
+void TestSaveAppendsAndKeepsLineEndings() {
+  check::TempDir dir;
+  const auto file = dir.path() / "settings.toml";
+  check::WriteText(file, "\xEF\xBB\xBF# note\r\nwindow_width = 1280");
+  CHECK(SavePlayerSetting(file, "fullscreen", "true"));
+  CHECK(check::ReadText(file) == "\xEF\xBB\xBF# note\r\nwindow_width = 1280\r\nfullscreen = true\r\n");
+  CHECK(SavePlayerSetting(file, "window_width", "1920"));
+  CHECK(check::ReadText(file) == "\xEF\xBB\xBF# note\r\nwindow_width = 1920\r\nfullscreen = true\r\n");
+}
+
+void TestSaveRemovesDuplicatesAndStaysOutOfTables() {
+  check::TempDir dir;
+  const auto file = dir.path() / "settings.toml";
+  check::WriteText(file, "fullscreen = false\nmonitor = 1\nfullscreen = false\n[display]\nfullscreen = 3\n");
+  CHECK(SavePlayerSetting(file, "fullscreen", "true"));
+  CHECK(check::ReadText(file) == "fullscreen = true\nmonitor = 1\n[display]\nfullscreen = 3\n");
+  CHECK(SavePlayerSetting(file, "window_width", "1280"));
+  CHECK(check::ReadText(file) ==
+        "fullscreen = true\nmonitor = 1\nwindow_width = 1280\n[display]\nfullscreen = 3\n");
+  CHECK(CheckPlayerSettings(file).state == SettingsFileState::kValid);
+}
+
+void TestSaveFindsTheKeyAfterAByteOrderMark() {
+  check::TempDir dir;
+  const auto file = dir.path() / "settings.toml";
+  check::WriteText(file, "\xEF\xBB\xBF" "fullscreen = false\nmonitor = 1\n");
+  CHECK(SavePlayerSetting(file, "fullscreen", "true"));
+  CHECK(check::ReadText(file) == "\xEF\xBB\xBF" "fullscreen = true\nmonitor = 1\n");
+  CheckSetOnce(file, "fullscreen");
+}
+
+void TestSaveLeavesSimilarKeysAndCommentsAlone() {
+  check::TempDir dir;
+  const auto file = dir.path() / "settings.toml";
+  check::WriteText(file, "# fullscreen = false\nfullscreen_mode = 2\n");
+  CHECK(SavePlayerSetting(file, "fullscreen", "true"));
+  CHECK(check::ReadText(file) == "# fullscreen = false\nfullscreen_mode = 2\nfullscreen = true\n");
+  CHECK(SavePlayerSetting(file, "crackdown_language", "\"fr-FR\""));
+  CheckSetOnce(file, "crackdown_language");
+}
+
 int main() {
   TestMissingAndValid();
   TestBareWordsAreDroppedAndOthersKept();
@@ -105,5 +180,11 @@ int main() {
   TestBackupsAreNotOverwritten();
   TestUnreadableFileIsLeftAlone();
   TestAtomicWrite();
+  TestSaveCreatesTheFile();
+  TestSaveReplacesInPlaceAndKeepsTheRest();
+  TestSaveAppendsAndKeepsLineEndings();
+  TestSaveRemovesDuplicatesAndStaysOutOfTables();
+  TestSaveLeavesSimilarKeysAndCommentsAlone();
+  TestSaveFindsTheKeyAfterAByteOrderMark();
   return check::Finish("settings_file_tests");
 }

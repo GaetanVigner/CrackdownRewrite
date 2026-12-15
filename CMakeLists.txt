@@ -28,10 +28,6 @@ add_compile_options("$<$<CONFIG:Release>:-fmacro-prefix-map=${CMAKE_CURRENT_SOUR
 
 include(cmake/rexglue_pregenerated.cmake)
 
-# The player settings store (trg::SettingsStore, trg::TextFileSettings) and the process scheduling helper,
-# kept from TRG Launcher 1.1.0 (MIT, TekRantGaming) in third_party/trg.
-add_subdirectory(third_party/trg)
-
 set(CRACKDOWN_SOURCES
     src/main.cpp
     src/any360_graphics.cpp
@@ -111,6 +107,7 @@ set(CRACKDOWN_SOURCES
     src/xdvdfs.cpp
     src/skip_intro.cpp
     src/ui_fonts.cpp
+    src/process_scheduling.cpp
 )
 # Stricter checks for the project's own C++ only: not the generated code, the SDK headers (system includes) or the SDK
 # sources rexglue_configure_target adds to this target.
@@ -149,7 +146,9 @@ else()
 endif()
 
 rexglue_setup_host_target(crackdown GPU_PLUGINS xenos)
-target_link_libraries(crackdown PRIVATE trg::settings)
+if(WIN32)
+    target_link_libraries(crackdown PRIVATE winmm)  # timeBeginPeriod (src/process_scheduling.cpp)
+endif()
 
 # Test branch: the GPU through Any360 (any360::sys + any360::gfx) behind the any360_gpu setting
 # (src/any360_graphics.cpp). Any360's layers come from its checkout, built with this toolchain.

@@ -3,23 +3,17 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
-#include <fstream>
 #include <optional>
 #include <utility>
 #include <vector>
 
-#include <toml++/toml.hpp>
-
 #include <rex/logging.h>
-
-#include "trg/settings.h"
 
 #include "aspect_ratio.h"
 #include "cheats.h"
 #include "frame_timing.h"
 #include "graphics_adapters.h"
 #include "internal_render_scale.h"
-#include "keybinds.h"
 #include "language_setting.h"
 #include "multisampling.h"
 #include "platform.h"
@@ -59,87 +53,6 @@ REXCVAR_DEFINE_INT32(cheat_hidden_orbs_on_map, 0, "Crackdown",
 
 namespace crackdown {
 namespace {
-
-const std::vector<std::string> kGameSettingKeys = [] {
-  std::vector<std::string> keys = {
-      "crackdown_skip_intro",
-      "crackdown_frame_rate",
-      "crackdown_show_render_resolution",
-      "fullscreen",
-      "window_width",
-      "window_height",
-      "monitor",
-      kTearingSetting,
-      "crackdown_graphics_adapter",
-      "crackdown_aspect_ratio",
-      kLanguageSetting,
-      kLetterboxSetting,
-      "resolution_scale",
-      "internal_render_scale",
-      "swap_post_effect",
-      "crackdown_msaa_compatibility",
-      "any360_gpu_msaa",
-      "crackdown_detailed_logging",
-      "anisotropic_override",
-      "mnk_mode",
-      "mnk_sensitivity",
-      "cheat_infinite_health",
-      "cheat_movement_speed",
-      "cheat_jump_height",
-      "cheat_no_fall_damage",
-      "cheat_infinite_ammo",
-      "cheat_infinite_vehicle_health",
-      "cheat_vehicle_speed",
-      "cheat_agility_orbs_on_map",
-      "cheat_hidden_orbs_on_map",
-  };
-  for (const KeyboardAction& action : kKeyboardActions) {
-    keys.emplace_back(action.key);
-  }
-  return keys;
-}();
-
-std::string TomlValue(std::string_view key, const std::string& value) {
-  const rex::cvar::FlagEntry* info = rex::cvar::GetFlagInfo(key);
-  if (!info || info->type != rex::cvar::FlagType::String) {
-    return value;
-  }
-  std::string quoted = "\"";
-  for (char c : value) {
-    if (c == '"' || c == '\\') {
-      quoted += '\\';
-    }
-    quoted += c;
-  }
-  return quoted + '"';
-}
-
-std::optional<std::string> ConfigValue(const toml::table& table, std::string_view key) {
-  const toml::node* node = table.get(key);
-  if (!node) {
-    return std::nullopt;
-  }
-  if (auto v = node->value_exact<bool>()) {
-    return *v ? "true" : "false";
-  }
-  if (auto v = node->value_exact<int64_t>()) {
-    return std::to_string(*v);
-  }
-  if (auto v = node->value_exact<double>()) {
-    return std::to_string(*v);
-  }
-  return node->value_exact<std::string>();
-}
-
-trg::TextFileSettings OpenPlayerFile(const std::filesystem::path& path) {
-  std::error_code ec;
-  std::filesystem::create_directories(path.parent_path(), ec);
-  if (!std::filesystem::exists(path, ec)) {
-    std::ofstream(path) << "# Crackdown player settings.\n"
-                           "# Loaded after crackdown.toml. Remove a line to use the shipped value.\n";
-  }
-  return trg::TextFileSettings(Utf8(path));
-}
 
 void LogSettingsCheck(const std::filesystem::path& path, const SettingsFileResult& result) {
   switch (result.state) {
@@ -220,110 +133,6 @@ void FitWindowToDisplay() {
   REXLOG_INFO("Window reduced from {}x{} to {}x{} to fit the display", width, height, fit_width, fit_height);
   rex::cvar::SetFlagByName("window_width", std::to_string(fit_width));
   rex::cvar::SetFlagByName("window_height", std::to_string(fit_height));
-}
-
-void GameSettings::Capture(const std::filesystem::path& player_file, const std::filesystem::path& shipped_config) {
-  player_file_ = player_file;
-  shipped_config_ = shipped_config;
-  saved_.clear();
-  unregistered_.clear();
-  for (const std::string& key : kGameSettingKeys) {
-    saved_[key] = rex::cvar::GetFlagByName(key);
-    if (key == "crackdown_frame_rate") {
-      saved_[key] = std::to_string(ParseFrameRate(saved_[key]));
-    }
-    if (!rex::cvar::GetFlagInfo(key)) {
-      unregistered_.insert(key);
-    }
-  }
-  pending_ = saved_;
-}
-
-void GameSettings::CaptureLateRegistered() {
-  for (auto it = unregistered_.begin(); it != unregistered_.end();) {
-    const std::string& key = *it;
-    if (!rex::cvar::GetFlagInfo(key)) {
-      ++it;
-      continue;
-    }
-    if (pending_[key].empty()) {
-      saved_[key] = pending_[key] = rex::cvar::GetFlagByName(key);
-    }
-    it = unregistered_.erase(it);
-  }
-}
-
-std::string GameSettings::Get(std::string_view key, std::string_view def) const {
-  const auto it = pending_.find(std::string(key));
-  return it == pending_.end() || it->second.empty() ? std::string(def) : it->second;
-}
-
-void GameSettings::Set(std::string_view key, std::string value) {
-  pending_[std::string(key)] = std::move(value);
-}
-
-bool GameSettings::Save() {
-  std::vector<std::pair<std::string, std::string>> changes;
-  for (const auto& [key, value] : pending_) {
-    const auto saved = saved_.find(key);
-    if (saved == saved_.end() || saved->second != value) {
-      changes.emplace_back(key, value);
-    }
-  }
-  if (changes.empty()) {
-    return true;
-  }
-  for (const auto& [key, value] : changes) {
-    if (!rex::cvar::GetFlagInfo(key)) {
-      REXLOG_ERROR("Cannot save {}: the setting is not registered", key);
-      return false;
-    }
-  }
-
-  trg::TextFileSettings file = OpenPlayerFile(player_file_);
-  for (const auto& [key, value] : changes) {
-    file.Set(key, TomlValue(key, value));
-  }
-  if (!file.Save()) {
-    REXLOG_ERROR("Cannot write player settings to {}", Utf8(player_file_));
-    return false;
-  }
-  saved_ = pending_;
-  return true;
-}
-
-bool GameSettings::SaveNow(const SettingValues& values) {
-  trg::TextFileSettings file = OpenPlayerFile(player_file_);
-  for (const auto& [key, value] : values) {
-    file.Set(key, value);
-  }
-  if (!file.Save()) {
-    REXLOG_ERROR("Cannot write player settings to {}", Utf8(player_file_));
-    return false;
-  }
-  return true;
-}
-
-bool GameSettings::SaveNow(std::string_view key, std::string value) {
-  const std::string name(key);
-  if (!SaveNow(SettingValues{{name, value}})) {
-    return false;
-  }
-  saved_[name] = pending_[name] = std::move(value);
-  return true;
-}
-
-void GameSettings::ResetToDefaults() {
-  toml::table shipped;
-  try {
-    shipped = toml::parse_file(Utf8(shipped_config_));
-  } catch (const toml::parse_error& e) {
-    REXLOG_WARN("Cannot read {}: {}", Utf8(shipped_config_), e.what());
-  }
-  for (const std::string& key : kGameSettingKeys) {
-    const rex::cvar::FlagEntry* info = rex::cvar::GetFlagInfo(key);
-    pending_[key] = ConfigValue(shipped, key).value_or(info ? info->default_value : std::string());
-  }
 }
 
 void ApplyMultisampling() {

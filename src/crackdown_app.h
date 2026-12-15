@@ -22,8 +22,6 @@
 #include <rex/ui/ui_event.h>
 #include <rex/ui/windowed_app_context.h>
 
-#include <trg/game_helpers.h>
-
 #include "achievements_input.h"
 #include "any360_graphics.h"
 #include "any360_system.h"
@@ -51,8 +49,10 @@
 #include "mouse_look.h"
 #include "orb_map.h"
 #include "platform.h"
+#include "process_scheduling.h"
 #include "session_log.h"
 #include "settings.h"
+#include "settings_file.h"
 #include "skip_intro.h"
 #include "startup_selection.h"
 #include "ui_fonts.h"
@@ -100,7 +100,6 @@ class CrackdownApp : public rex::ReXApp {
 
   void OnConfigurePaths(rex::PathConfig& paths) override {
     RestoreHeldPathFlags(paths);
-    shipped_config_ = paths.config_path;
     if (const auto inherited = crackdown::TakeInheritedSessionLog()) {
       rex::cvar::SetFlagFromCommandLine("log_file", crackdown::Utf8(*inherited));
       crackdown::InstallCrashReports();
@@ -167,7 +166,6 @@ class CrackdownApp : public rex::ReXApp {
   }
 
   void OnPreSetup(rex::RuntimeConfig&) override {
-    game_settings_.Capture(crackdown::PlayerSettingsPath(user_data_root()), shipped_config_);
     RefuseUnplayableStart();
     crackdown::FitWindowToDisplay();
   }
@@ -178,7 +176,6 @@ class CrackdownApp : public rex::ReXApp {
       window()->SetTitle(any360::sys::WindowTitle(kWindowTitle));
     }
     crackdown::ApplyWindowIcon();
-    game_settings_.CaptureLateRegistered();
     crackdown::ApplyAspectRatio();
     crackdown::ApplyInternalRenderPath();
     crackdown::ApplyMultisampling();
@@ -206,7 +203,7 @@ class CrackdownApp : public rex::ReXApp {
                           picture, std::max(1, std::atoi(rex::cvar::GetFlagByName("resolution_scale").c_str())),
                           std::atoi(rex::cvar::GetFlagByName("internal_render_scale").c_str())));
 #if defined(_WIN32)
-    REXLOG_INFO("Scheduling: {}", trg::TuneProcessScheduling());
+    REXLOG_INFO("Scheduling: {}", crackdown::TuneProcessScheduling());
 #endif
     if (window()) {
       const uint32_t width = window()->GetActualLogicalWidth();
@@ -419,7 +416,11 @@ class CrackdownApp : public rex::ReXApp {
     const std::string value = fullscreen ? "true" : "false";
     window()->SetFullscreen(fullscreen);
     rex::cvar::SetFlagByName(crackdown::kFullscreenKey, value);
-    game_settings_.SaveNow(crackdown::kFullscreenKey, value);
+    const std::filesystem::path file = crackdown::PlayerSettingsPath(user_data_root());
+    std::string error;
+    if (!crackdown::SavePlayerSetting(file, crackdown::kFullscreenKey, value, &error)) {
+      REXLOG_ERROR("Cannot save the display mode to {}: {}", crackdown::Utf8(file), error);
+    }
   }
 
   // The user data folder is the one the guest was selected from (see Create). The cache folder ReXGlue derived from the
@@ -466,8 +467,6 @@ class CrackdownApp : public rex::ReXApp {
       {"cache_root", &rex::PathConfig::cache_root, {}},
       {"metadata_root", &rex::PathConfig::metadata_root, {}},
   }};
-  crackdown::GameSettings game_settings_;
-  std::filesystem::path shipped_config_;
   crackdown::StartupSelection startup_;
   std::unique_ptr<crackdown::AchievementsOverlay> achievements_;
   std::unique_ptr<crackdown::CheatMenuOverlay> cheat_menu_;

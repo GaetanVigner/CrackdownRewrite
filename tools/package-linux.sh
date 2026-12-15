@@ -89,11 +89,11 @@ bash "$ROOT/tools/check-guest-code.sh" "$ROOT" tu6 ||
   fail "generated/tu6 is not current (run tools/codegen-tu6.ps1 on Windows first)"
 
 echo "== Source -> $WORK"
-mkdir -p "$WORK/third_party" "$WORK/tools"
+mkdir -p "$WORK/tools"
 for f in CMakeLists.txt CMakePresets.json crackdown_manifest.toml LICENSE tools/build-patched-rexruntime.sh; do
   rsync -a "$ROOT/$f" "$WORK/$f"
 done
-for d in cmake config src tests generated packaging patches third_party/trg tools/dump_image; do
+for d in cmake config src tests generated packaging patches tools/dump_image; do
   mkdir -p "$WORK/$d"
   rsync -a --delete --exclude .git "$ROOT/$d/" "$WORK/$d/"
 done
