@@ -1,0 +1,71 @@
+diff --git a/src/core/system_win.cpp b/src/core/system_win.cpp
+index bb9e1cb..2b8288f 100644
+--- a/src/core/system_win.cpp
++++ b/src/core/system_win.cpp
+@@ -11,14 +11,56 @@
+ #endif
+ #include <windows.h>
+ 
++#include <string>
++
+ #include <rex/string.h>
+ #include <rex/system.h>
+ 
+ namespace rex {
+ 
++namespace {
++
++struct TitleSearch {
++  DWORD process;
++  HWND window;
++};
++
++BOOL CALLBACK FindTitleWindow(HWND window, LPARAM param) {
++  auto* search = reinterpret_cast<TitleSearch*>(param);
++  DWORD owner = 0;
++  ::GetWindowThreadProcessId(window, &owner);
++  if (owner != search->process || !::IsWindowVisible(window) || ::GetWindow(window, GW_OWNER) ||
++      ::GetWindowTextLengthW(window) == 0) {
++    return TRUE;
++  }
++  search->window = window;
++  return FALSE;
++}
++
++// The caption of the process's own dialogs: the game's name, the part of its window title before the first " | "
++// (the title reads "<game> | Any360 <version>"), or "Any360" before the game has a titled window.
++std::wstring MessageBoxCaption(HWND* window) {
++  TitleSearch search{::GetCurrentProcessId(), nullptr};
++  ::EnumWindows(FindTitleWindow, reinterpret_cast<LPARAM>(&search));
++  *window = search.window;
++  std::wstring caption;
++  if (search.window) {
++    wchar_t text[512] = {};
++    ::GetWindowTextW(search.window, text, 512);
++    caption = text;
++    const size_t separator = caption.find(L" | ");
++    if (separator != std::wstring::npos) caption.resize(separator);
++    while (!caption.empty() && caption.back() == L' ') caption.pop_back();
++  }
++  return caption.empty() ? std::wstring(L"Any360") : caption;
++}
++
++}  // namespace
++
+ void ShowSimpleMessageBox(SimpleMessageBoxType type, std::string_view message) {
+   UINT flags = MB_OK | MB_TOPMOST | MB_SETFOREGROUND;
+-  const wchar_t* title = L"ReXGlue";
++  HWND owner = nullptr;
++  const std::wstring title = MessageBoxCaption(&owner);
+   switch (type) {
+     case SimpleMessageBoxType::Help:
+       flags |= MB_ICONINFORMATION;
+@@ -31,7 +73,7 @@ void ShowSimpleMessageBox(SimpleMessageBoxType type, std::string_view message) {
+       break;
+   }
+   auto wide = rex::string::to_utf16(message);
+-  ::MessageBoxW(nullptr, reinterpret_cast<const wchar_t*>(wide.c_str()), title, flags);
++  ::MessageBoxW(owner, reinterpret_cast<const wchar_t*>(wide.c_str()), title.c_str(), flags);
+ }
+ 
+ }  // namespace rex
