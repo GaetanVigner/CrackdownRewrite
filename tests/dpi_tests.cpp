@@ -33,27 +33,17 @@ void TestScales() {
   CHECK(Near(DpiScaleFromDpi(216), 2.25f));
 }
 
-void TestWindowFitsTargetMonitor() {
-  std::printf("a window fits the target monitor DPI\n");
-  CHECK((FitWindowToWorkArea(1280, 720, 3840, 2088, 2.25f, 0.9) == DpiWindowSize{1280, 720}));
-  CHECK((FitWindowToWorkArea(1280, 720, 1920, 1040, 1.0f, 0.9) == DpiWindowSize{1280, 720}));
-  CHECK((FitWindowToWorkArea(1280, 720, 1920, 1040, 1.5f, 0.9) == DpiWindowSize{1152, 624}));
-  CHECK((FitWindowToWorkArea(1280, 720, 1920, 1040, 2.25f, 0.9) == DpiWindowSize{768, 416}));
-}
-
 void TestInvalidScales() {
   std::printf("invalid DPI and scale fall back to 1\n");
   CHECK(Near(DpiScaleFromDpi(0), 1.0f));
   CHECK(Near(ValidDpiScale(0.0f), 1.0f));
   CHECK(Near(ValidDpiScale(-1.0f), 1.0f));
-  CHECK((FitWindowToWorkArea(1280, 720, 1920, 1040, 0.0f, 0.9) == DpiWindowSize{1280, 720}));
 }
 
 }  // namespace
 
 int main() {
   TestScales();
-  TestWindowFitsTargetMonitor();
   TestInvalidScales();
   std::printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;

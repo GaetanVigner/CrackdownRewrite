@@ -43,18 +43,6 @@ void TestValues() {
   const std::vector<GraphicsAdapter> single = {{0, "Only GPU"}};
   CHECK(ResolveGraphicsAdapter("auto", single) == 0);
   CHECK(ResolveGraphicsAdapter("4", single) == 0);
-
-  auto options = GraphicsAdapterOptions(adapters);
-  CHECK(options.size() == 2);
-  CHECK(options[0].first == "0" && options[0].second == "NVIDIA GeForce RTX 4070");
-  CHECK(options[1].first == "1" && options[1].second == "Intel UHD Graphics 730");
-  for (const auto& [value, label] : options) {
-    CHECK(value != "auto" && label.find("Automatic") == std::string::npos);
-  }
-  CHECK(GraphicsAdapterOptions(single).size() == 1);
-  CHECK(GraphicsAdapterOptions({}).empty());
-  options = GraphicsAdapterOptions({{0, "Same"}, {1, "Same"}});
-  CHECK(options[0].second == "Same (0)" && options[1].second == "Same (1)");
 }
 
 #if defined(_WIN32)

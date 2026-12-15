@@ -23,10 +23,8 @@ bool OnDisc(std::string_view folder) {
 }
 
 void TestDefaultIsEnglishAtTitleIndexZero() {
-  CHECK(std::string_view(kDefaultLanguage) == "en-US");
-  CHECK(LanguageFor(kDefaultLanguage).title_index == 0);
-  CHECK(std::string_view(kGameLanguages[0].key) == kDefaultLanguage);
-  CHECK(std::string_view(kLanguageSetting) == "crackdown_language");
+  CHECK(LanguageFor("en-US").title_index == 0);
+  CHECK(std::string_view(kGameLanguages[0].key) == "en-US");
 }
 
 void TestInvalidValuesSelectEnglish() {

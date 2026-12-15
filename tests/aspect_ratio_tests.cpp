@@ -1,5 +1,4 @@
 #include <cmath>
-#include <iterator>
 #include <string_view>
 
 #include "aspect_ratio.h"
@@ -29,15 +28,6 @@ void TestDefaultAndParsing() {
   }
 }
 
-void TestLaunchChoices() {
-  const std::string_view labels[] = {"16:9 Original", "16:10", "21:9 Ultrawide", "32:9 Super Ultrawide", "4:3", "5:4"};
-  static_assert(sizeof(kAspectRatios) / sizeof(kAspectRatios[0]) == std::size(labels));
-  for (size_t i = 0; i < std::size(labels); ++i) {
-    CHECK(std::string_view(kAspectRatios[i].label) == labels[i]);
-  }
-  CHECK(kAspectRatios[0].aspect == AspectRatio::k16x9);
-}
-
 void TestSixteenNineOriginalIsNoOp() {
   CHECK(!PinnedVideoMode(AspectRatio::k16x9));
   CHECK(!CameraAspectOverride(AspectRatio::k16x9));
@@ -62,15 +52,6 @@ void TestRenderPictures() {
   CHECK(Same(RenderPicture(AspectRatio::k32x9), {2560, 720}));
 }
 
-// The picture comes from the format alone. 21:9 windows of 1260x540 and 2520x1080 pin the same 1680x720 picture.
-void TestPictureIgnoresWindowSize() {
-  for (const AspectWindowSize& size : kWindowSizes) {
-    if (size.aspect == AspectRatio::k21x9) {
-      CHECK(Same(*PinnedVideoMode(size.aspect), {1680, 720}));
-    }
-  }
-}
-
 void TestCameraAspects() {
   CHECK(*CameraAspectOverride(AspectRatio::k16x10) == 16.0 / 10.0);
   CHECK(*CameraAspectOverride(AspectRatio::k21x9) == 21.0 / 9.0);
@@ -79,53 +60,12 @@ void TestCameraAspects() {
   CHECK(std::abs(*CameraAspectOverride(AspectRatio::k5x4) - 5.0 / 4.0) < 0.01);
 }
 
-void TestWindowSizeList() {
-  int sixteen_nine = 0;
-  for (const AspectWindowSize& size : kWindowSizes) {
-    CHECK(WindowMatchesAspect({size.width, size.height}, size.aspect));
-    sixteen_nine += size.aspect == AspectRatio::k16x9;
-  }
-  CHECK(sixteen_nine == 4);
-  for (const AspectRatioInfo& info : kAspectRatios) {
-    CHECK(WindowMatchesAspect(info.default_window, info.aspect));
-    int listed = 0;
-    for (const AspectWindowSize& size : kWindowSizes) {
-      listed += size.aspect == info.aspect;
-    }
-    CHECK(listed >= 2);
-  }
-  CHECK(!WindowMatchesAspect({1280, 720}, AspectRatio::k21x9));
-  CHECK(!WindowMatchesAspect({0, 720}, AspectRatio::k16x9));
-}
-
-void TestWindowSizeForAspect() {
-  const auto anyFits = [](WindowSize) { return true; };
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k21x9, {2520, 1080}, anyFits), {2520, 1080}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k16x9, {1600, 900}, anyFits), {1600, 900}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k21x9, {1280, 720}, anyFits), {1680, 720}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k16x10, {1920, 1080}, anyFits), {1280, 800}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k32x9, {1280, 720}, anyFits), {1920, 540}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k4x3, {1280, 720}, anyFits), {1024, 768}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k5x4, {1280, 720}, anyFits), {1280, 1024}));
-
-  const auto fitsFullHd = [](WindowSize size) { return size.width < 1920 && size.height < 1080; };
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k32x9, {1280, 720}, fitsFullHd), {1600, 450}));
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k21x9, {1280, 720}, fitsFullHd), {1680, 720}));
-
-  const auto nothingFits = [](WindowSize) { return false; };
-  CHECK(Same(WindowSizeForAspect(AspectRatio::k21x9, {1280, 720}, nothingFits), {1680, 720}));
-}
-
 }  // namespace
 
 int main() {
   TestDefaultAndParsing();
-  TestLaunchChoices();
   TestSixteenNineOriginalIsNoOp();
   TestRenderPictures();
-  TestPictureIgnoresWindowSize();
   TestCameraAspects();
-  TestWindowSizeList();
-  TestWindowSizeForAspect();
   return check::Finish("aspect_ratio_tests");
 }

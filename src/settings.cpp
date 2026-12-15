@@ -17,7 +17,6 @@
 #include "language_setting.h"
 #include "multisampling.h"
 #include "platform.h"
-#include "presentation_setting.h"
 #include "settings_file.h"
 
 REXCVAR_DEFINE_INT32(crackdown_frame_rate, 60, "Crackdown",

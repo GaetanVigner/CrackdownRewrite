@@ -24,9 +24,6 @@ void TestChoices() {
   CHECK(ParseFrameRate("abc") == 60);
   CHECK(ParseFrameRate("120fps") == 60);
   CHECK(ParseFrameRate("59") == 60);
-  const auto options = FrameRateOptions();
-  CHECK(options.size() == kFrameRates.size());
-  CHECK(options.front().first == "30" && options.back().first == "0" && options.back().second == "Unlimited");
 }
 
 void TestModes() {

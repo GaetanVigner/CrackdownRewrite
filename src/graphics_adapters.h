@@ -44,19 +44,4 @@ inline std::optional<int> ResolveGraphicsAdapter(std::string_view setting, const
   return adapters.front().index;
 }
 
-// The Graphics card choices as {value, label}, one per adapter.
-inline std::vector<std::pair<std::string, std::string>> GraphicsAdapterOptions(
-    const std::vector<GraphicsAdapter>& adapters) {
-  std::vector<std::pair<std::string, std::string>> options;
-  for (const GraphicsAdapter& adapter : adapters) {
-    int same_name = 0;
-    for (const GraphicsAdapter& other : adapters) {
-      same_name += other.name == adapter.name;
-    }
-    options.emplace_back(std::to_string(adapter.index),
-                         same_name > 1 ? adapter.name + " (" + std::to_string(adapter.index) + ")" : adapter.name);
-  }
-  return options;
-}
-
 }  // namespace crackdown

@@ -36,21 +36,6 @@ inline int ParseFrameRate(std::string_view text) {
   return error == std::errc() && stop == end ? NormalizeFrameRate(rate) : kDefaultFrameRate;
 }
 
-// The Frame rate choices as {value, label}.
-inline std::vector<std::pair<std::string, std::string>> FrameRateOptions() {
-  std::vector<std::pair<std::string, std::string>> options;
-  for (const int rate : kFrameRates) {
-    std::string label = rate == kFrameRateUnlimited ? "Unlimited" : std::to_string(rate) + " FPS";
-    if (rate == kOriginalFrameRate) {
-      label += " (Original)";
-    } else if (rate == kDefaultFrameRate) {
-      label += " (Recommended)";
-    }
-    options.emplace_back(std::to_string(rate), std::move(label));
-  }
-  return options;
-}
-
 // 30 and 60 wait for the 60 Hz guest vblank; higher rates and Unlimited release each swap at once and are paced on
 // the host.
 constexpr bool HostPacedFrameRate(int rate) {

@@ -5,12 +5,6 @@
 
 namespace crackdown {
 
-inline constexpr char kLanguageSetting[] = "crackdown_language";
-inline constexpr char kDefaultLanguage[] = "en-US";
-inline constexpr char kLanguageLabel[] = "Language";
-inline constexpr char kLanguageHelp[] =
-    "The language of the game's text, from the localized files in your game data. Applied when the game starts.";
-
 // title_index is the position of the locale in the title's own locale table, which names the Local folder.
 struct GameLanguage {
   const char* key;

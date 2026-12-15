@@ -16,7 +16,6 @@ namespace crackdown {
 
 // ImGui and the settings file take UTF-8 paths.
 std::string Utf8(const std::filesystem::path& path);
-std::filesystem::path PathFromUtf8(const std::string& utf8);
 
 // The folder the player sees the program in: the executable's, or the AppImage's.
 std::filesystem::path PortFolder();
