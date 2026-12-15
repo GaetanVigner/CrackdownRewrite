@@ -111,8 +111,8 @@ void TestEmergencyFallbackRetained() {
   CHECK(!Has(patch, "pthread_cancel("));
 }
 
-void TestRelaunchHandsOffTheSessionLog() {
-  std::printf("a relaunch hands the session log to the replacement process\n");
+void TestInheritedSessionLogIsTakenFirst() {
+  std::printf("a session log handed to this process is taken before the user data is chosen\n");
   const std::string session = ReadSource("session_log.cpp");
   const size_t handed_off = session.find("g_handed_off.load(");
   const size_t detailed = session.find("DetailedLoggingEnabled()");
@@ -132,13 +132,6 @@ void TestRelaunchHandsOffTheSessionLog() {
   CHECK(user_data != std::string::npos);
   CHECK(inherit < user_data);
   CHECK(Has(configure, "SetFlagFromCommandLine(\"log_file\""));
-
-  const std::string platform = ReadSource("platform.cpp");
-  const size_t begin = platform.rfind("BeginSessionLogHandoff();");
-  const size_t spawn = platform.find("posix_spawn(");
-  CHECK(begin != std::string::npos);
-  CHECK(spawn != std::string::npos);
-  CHECK(begin < spawn);
 }
 
 }  // namespace
@@ -148,6 +141,6 @@ int main() {
   TestOrderlyExitKeepsTeardown();
   TestInputCallbackDetachesFirst();
   TestEmergencyFallbackRetained();
-  TestRelaunchHandsOffTheSessionLog();
+  TestInheritedSessionLogIsTakenFirst();
   return check::Finish("lifecycle_tests");
 }

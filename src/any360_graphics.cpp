@@ -63,7 +63,7 @@ void StartAny360GraphicsIfAsked() {
   options.capture_kicks = uint32_t(std::max(1, REXCVAR_GET(any360_gpu_capture_kicks)));
   options.screenshot_path = REXCVAR_GET(any360_gpu_screenshot);
 #endif
-  // The launcher's render resolution (the runtime's own setting): host pixels a guest pixel.
+  // The render resolution (the runtime's own resolution_scale setting): host pixels a guest pixel.
   options.resolution_scale =
       uint32_t(std::clamp(std::atoi(rex::cvar::GetFlagByName("resolution_scale").c_str()), 1, 4));
   options.log = [](const std::string& line) { REXLOG_INFO("{}", line); };

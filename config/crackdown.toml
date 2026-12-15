@@ -1,4 +1,4 @@
-# ReXGlue runtime settings, read from <exe dir>/crackdown.toml. The launcher's choices are saved in
+# ReXGlue runtime settings, read from <exe dir>/crackdown.toml. The player's settings are in
 # user_data/settings.toml, which is loaded after this file.
 
 # Without a GPU plugin the runtime has no GPU emulation.
@@ -19,7 +19,7 @@ window_width = 1280
 window_height = 720
 monitor = 1
 
-# Keyboard and mouse mode (launcher toggle): the mouse turns the camera, left click fires and right click locks on.
+# Keyboard and mouse mode (mnk_mode in the player settings): the mouse turns the camera, left click fires and right click locks on.
 mnk_mouse = true
 keybind_right_trigger = "E,O,LMB"
 keybind_left_trigger = "Q,I,RMB"

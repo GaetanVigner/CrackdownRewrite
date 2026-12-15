@@ -34,7 +34,7 @@ void TestScales() {
 }
 
 void TestWindowFitsTargetMonitor() {
-  std::printf("launcher window uses the target monitor DPI\n");
+  std::printf("a window fits the target monitor DPI\n");
   CHECK((FitWindowToWorkArea(1280, 720, 3840, 2088, 2.25f, 0.9) == DpiWindowSize{1280, 720}));
   CHECK((FitWindowToWorkArea(1280, 720, 1920, 1040, 1.0f, 0.9) == DpiWindowSize{1280, 720}));
   CHECK((FitWindowToWorkArea(1280, 720, 1920, 1040, 1.5f, 0.9) == DpiWindowSize{1152, 624}));

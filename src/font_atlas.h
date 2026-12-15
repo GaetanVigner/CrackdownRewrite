@@ -7,7 +7,7 @@
 #include <vector>
 
 // Building a sharper font atlas: Crackdown_Font.abc metrics, DDS read/write with a BC3 encoder, and resampling.
-// Its own namespace because crackdown::Rect already exists (window_placement.h).
+// Its own namespace, apart from the port code.
 namespace crackdown::font_atlas {
 
 // RGBA8, straight alpha, rows top to bottom.

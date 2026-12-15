@@ -84,7 +84,7 @@ crackdown::FrameStep ConsolePacedStep(int rate, double interval) {
   return crackdown::StepFromSeconds(g_console_clock.Take(interval, 1.0 / rate).seconds);
 }
 
-// Set by the launcher before the title starts.
+// Set by the player settings or the command line before the title starts.
 int FrameRate() {
   return crackdown::NormalizeFrameRate(REXCVAR_GET(crackdown_frame_rate));
 }

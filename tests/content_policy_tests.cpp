@@ -70,7 +70,7 @@ void TestInstallAndRemovalChangeTheGuest() {
   CHECK(SelectGuestBuild(none) == GuestBuild::kBase);
   CHECK(SelectGuestBuild(usable) == GuestBuild::kTitleUpdate6);
   // A base process that installed the update, and a Title Update 6 process that removed it, both differ from what
-  // they run: that is when the launcher starts a new process of the same program.
+  // they run: the change takes effect when the game next starts.
   CHECK(SelectGuestBuild(usable) != GuestBuild::kBase);
   CHECK(SelectGuestBuild(none) != GuestBuild::kTitleUpdate6);
 }

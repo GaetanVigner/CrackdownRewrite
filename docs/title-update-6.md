@@ -10,14 +10,15 @@ same single executable.
 - Start-up selects the guest before the runtime exists (`CrackdownApp::Create`). `SelectStartup` resolves the user data
   folder (`--user_data_root`, else `<port folder>/user_data`) and reads the installed content from it. Title Update 6 is
   selected when it is installed and verified; otherwise the base guest. Free-For-All requires Title Update 6: with it
-  installed and no usable update the base guest is selected and the launcher blocks Play.
+  installed and no usable update the base guest is selected and the game refuses to start.
 - `SelectGuest` makes the selected `GuestImage` (`src/guest_image.h`) the process's guest and hands its image to
   ReXGlue. A second, different selection aborts. Nothing of the other guest is initialized or registered.
 - The Title Update 6 guest applies the installed `Default.xexp` through `xex_patch` and `--update_data_root`. The
   update, `Default.xexp` and `GameStrings_DLC.str` stay user-supplied; none is embedded or packaged. The base game file
   is `default.xex`. The case of these names is significant on Linux.
-- A process cannot change guests. When the launcher installs or removes Title Update 6, Play relaunches the same
-  program (the original AppImage on Linux) with `RelaunchSelf`, and the new process selects again.
+- A process cannot change guests. Title Update 6 is installed into the user data folder with the port's installer
+  (`crackdown_install_update`, built from `tests/cmake/content.cmake`) while the game is closed; the next start selects
+  again.
 
 ## Save generations
 
@@ -36,7 +37,7 @@ container `Crackdown.sav` and its header) and swaps the live files before the se
   base snapshot that exists but is malformed is never restored or replaced, and the switch is refused.
 - The switch stages and validates the target, preserves the live state, then swaps folders with a journal; an
   interrupted switch is rolled back at the next start. Links and junctions in any copied tree reject the switch.
-- `SelectStartup` makes the switch for every start; the launcher makes it before relaunching for a guest change.
+- `SelectStartup` makes the switch at every start.
   Removing or reinstalling the update never touches `save-versions`, which is user data and is never packaged.
 
 ## Symbol isolation
@@ -97,6 +98,6 @@ and every binding names a function its own guest declares. `tests/content_state_
 ## Known gaps
 
 - Jump Height is not available with Title Update 6. Its launch code moved to a virtual call on a character sub-object,
-  so no binding exists. `Supported(Cheat::JumpHeight)` is false for that build and the launcher shows it as unavailable.
+  so no binding exists. `Supported(Cheat::JumpHeight)` is false for that build and the cheat menu shows it as unavailable.
 - Three Title Update 6 functions use the exact 1/30 step with no base counterpart and are not scaled above 30 FPS:
   8221e810, 8254f7d8 and 82567548. These need a runtime check at 60 and 120 FPS.

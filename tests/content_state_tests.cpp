@@ -1,4 +1,4 @@
-// What the launcher and the start-up guest selection read from the installed content.
+// What the start-up guest selection reads from the installed content.
 
 #include <cstring>
 #include <string>
@@ -400,8 +400,8 @@ void TestSaveSwitchFailureBlocksPlay() {
   CHECK(ReadBytes(CampaignSavePath(env.user)) == SaveFile(4));
 }
 
-void TestDirectStartWithSkipLauncherStillShowsTheLauncher() {
-  std::printf("a failed save switch forces the launcher even when it was to be skipped\n");
+void TestFailedSaveSwitchRefusesTheStart() {
+  std::printf("a failed save switch refuses the start\n");
   Env env;
   WriteSave(env, 6);
   SaveFileOps failing;
@@ -409,13 +409,10 @@ void TestDirectStartWithSkipLauncherStillShowsTheLauncher() {
   const StartupSelection start = SelectStartup({env.dir.path(), {}}, true, {}, Update(), failing);
   const bool content_ready = !content::UnsafeContent(start.content);
   CHECK(!content_ready);
-  const std::string launcher = check::ReadText(fs::path(CRACKDOWN_SRC_DIR) / "launcher.h");
-  CHECK(launcher.find("if (!game_ready) {") != std::string::npos);
-  CHECK(check::ReadText(fs::path(CRACKDOWN_SRC_DIR) / "launcher.cpp").find("CheckAndLogGameFiles(game_dir).state == GameFiles::kReady && content_ready") !=
-        std::string::npos);
-  CHECK(check::ReadText(fs::path(CRACKDOWN_SRC_DIR) / "crackdown_app.h")
-            .find("ShouldShowLauncher(game_data_root(), !crackdown::content::UnsafeContent(startup_.content))") !=
-        std::string::npos);
+  const std::string app = check::ReadText(fs::path(CRACKDOWN_SRC_DIR) / "crackdown_app.h");
+  CHECK(app.find("RefuseUnplayableStart();") != std::string::npos);
+  CHECK(app.find("if (crackdown::content::UnsafeContent(startup_.content)) {") != std::string::npos);
+  CHECK(app.find("if (files.state != crackdown::GameFiles::kReady) {") != std::string::npos);
 }
 
 void TestStartupWithUnwritableUserData() {
@@ -453,6 +450,6 @@ int main() {
   TestRemovingTheUpdateUnderTitleUpdate6Saves();
   TestRemovingTheUpdateSwitchesTheSavesBack();
   TestSaveSwitchFailureBlocksPlay();
-  TestDirectStartWithSkipLauncherStillShowsTheLauncher();
+  TestFailedSaveSwitchRefusesTheStart();
   return check::Finish("content_state_tests");
 }

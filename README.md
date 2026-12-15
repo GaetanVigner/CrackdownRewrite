@@ -1,7 +1,7 @@
 <!-- title_readme:header begin 6cf24cd5 -->
 # Crackdown (Xbox 360) — native PC recompilation (static recomp) on Any360
 
-**Crackdown on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [saulob's PC port](https://github.com/saulob/crackdown-xbox360-recompiled) (launcher, offline achievements, 4K and ultrawide, keyboard and mouse).
+**Crackdown on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [saulob's PC port](https://github.com/saulob/crackdown-xbox360-recompiled) (offline achievements, 4K and ultrawide, keyboard and mouse).
 
 <!-- title_readme:header end -->
 <!-- title_readme:badges begin 45d7fd23 -->
@@ -119,7 +119,7 @@ crackdown.exe --any360_gpu=true --any360_sys_groups=stateless,files,objects,thre
 <!-- title_readme:building begin 6f4c880c -->
 ## Building it yourself
 
-Windows, Visual Studio 2022 with the C++ and Clang tools: `tools\build.ps1` builds `build\crackdown.exe`, as upstream's port does ([docs/LEGACY_README.md](docs/LEGACY_README.md) has upstream's page: installing, the launcher, hotkeys, features, known issues). The build needs an [Any360](https://github.com/GaetanVigner/Any360) checkout next to this repository (`../any360`, or `-DCRACKDOWN_ANY360_DIR=<path>`).
+Windows, Visual Studio 2022 with the C++ and Clang tools: `tools\build.ps1` builds `build\crackdown.exe`, as upstream's port does ([saulob's repository](https://github.com/saulob/crackdown-xbox360-recompiled) has upstream's page: installing, hotkeys, features, known issues). The build needs an [Any360](https://github.com/GaetanVigner/Any360) checkout next to this repository (`../any360`, or `-DCRACKDOWN_ANY360_DIR=<path>`).
 
 <!-- title_readme:building end -->
 <!-- title_readme:fork begin 860b5400 -->
@@ -136,7 +136,7 @@ Besides Any360 under the game, this repository works on **a renderer that knows 
 - Crackdown by Realtime Worlds, published by Microsoft Game Studios (2007).
 - [saulob/crackdown-xbox360-recompiled](https://github.com/saulob/crackdown-xbox360-recompiled), the PC port this repository follows.
 - [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk), the recompiler and runtime (BSD 3-Clause).
-- [TRG Launcher](https://github.com/TekRantGaming/trg-launcher), the launcher interface (MIT).
+- [TRG Launcher](https://github.com/TekRantGaming/trg-launcher), whose settings store the port keeps (MIT).
 - [Any360](https://github.com/GaetanVigner/Any360) for the system layer, the renderer and the native library functions.
 
 <!-- title_readme:credits end -->

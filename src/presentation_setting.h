@@ -2,7 +2,7 @@
 
 namespace crackdown {
 
-// The launcher's Letterbox / Stretch choice, stored as the ReXGlue cvar present_letterbox.
+// The Letterbox / Stretch setting, stored as the ReXGlue cvar present_letterbox.
 inline constexpr char kLetterboxSetting[] = "present_letterbox";
 inline constexpr char kPresentationLabel[] = "Presentation";
 inline constexpr char kPresentationHelp[] =

@@ -7,8 +7,7 @@
 .EXAMPLE
   .\tools\build.ps1              # incremental build only
   .\tools\build.ps1 -Clean       # clean configure and build
-  .\tools\build.ps1 -Run         # build, then launch the game (the launcher shows unless disabled in its settings)
-  .\tools\build.ps1 -Run -SkipLauncher  # build, then start the game directly, without the launcher
+  .\tools\build.ps1 -Run         # build, then launch the game
   .\tools\build.ps1 -Target crackdown_physical_heap_stress   # build another target
   .\tools\build.ps1 -Run -NoIntro  # launch without the startup logo movies
   .\tools\build.ps1 -Clean -Run
@@ -19,9 +18,8 @@ Exit codes: 0 success, 1 configure, build or runtime check failed, 2 a prerequis
 param(
     [switch]$Clean,
     [switch]$Run,
-    [switch]$SkipLauncher,  # with -Run: start the game directly instead of showing the launcher
     [string[]]$Target,  # CMake targets to build; default: all
-    [switch]$NoIntro,  # launches with --crackdown_skip_intro=true (the launcher's Gameplay > Skip intro toggle)
+    [switch]$NoIntro,  # launches with --crackdown_skip_intro=true
     [ValidateSet('Debug', 'RelWithDebInfo', 'Release')]
     [string]$Config = 'RelWithDebInfo',
     [int]$Jobs = 0,
@@ -174,7 +172,6 @@ if ($running) {
 }
 
 $gameArgs = @("--game_data_root=`"$GameData`"", "--user_data_root=`"$UserData`"")
-if ($SkipLauncher) { $gameArgs += '--crackdown_skip_launcher=true' }
 if ($NoIntro) { $gameArgs += '--crackdown_skip_intro=true' }
 Write-Host 'Launching:'
 Write-Host "  $Exe $($gameArgs -join ' ')"

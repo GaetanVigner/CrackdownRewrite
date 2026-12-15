@@ -13,7 +13,7 @@
 
 namespace crackdown {
 
-// One keyboard control: the ReXGlue keybind_* setting, its launcher label and its Crackdown default.
+// One keyboard control: the ReXGlue keybind_* setting, its label and its Crackdown default.
 struct KeyboardAction {
   const char* key;
   const char* label;

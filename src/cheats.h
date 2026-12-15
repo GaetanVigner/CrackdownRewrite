@@ -100,7 +100,7 @@ constexpr int NextValue(const CheatInfo& info, int value) {
 // Off, On for a toggle, the factor as "2x" for a multiplier, or Minimap / Minimap + World for a map display.
 const char* ValueLabel(Kind kind, int value);
 
-// The value in effect: this session's change, or else the launcher's saved value.
+// The value in effect: this session's change, or else the value saved in the player settings.
 int Value(Cheat cheat);
 bool Enabled(Cheat cheat);
 int Factor(Cheat cheat);
@@ -108,7 +108,7 @@ int Factor(Cheat cheat);
 // Changes the cheat for this session only and returns the new value. Turning a cheat on asks for a refill.
 int Cycle(Cheat cheat);
 
-// The launcher's saved value. A value the cheat does not offer counts as Off.
+// The value saved in the player settings. A value the cheat does not offer counts as Off.
 void SetSavedValue(Cheat cheat, int value);
 // Drops every change made this session, so the saved values apply again.
 void ResetSession();

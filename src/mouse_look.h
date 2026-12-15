@@ -101,7 +101,7 @@ void Install(rex::ui::Window* window);
 void Uninstall();
 
 // Applies the current keyboard/mouse settings to the runtime. Call after the
-// launcher's settings reach the cvars.
+// player settings reach the cvars.
 void Configure();
 
 // Suspends direct look while a menu, overlay or ImGui capture owns the mouse.

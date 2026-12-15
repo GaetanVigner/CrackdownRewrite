@@ -23,7 +23,7 @@ if (-not $Build) { $Build = Join-Path $wt 'build-any360' }
 $logs = Join-Path $Build 'logs'
 foreach ($v in $Variants) {
   $before = @(Get-ChildItem $logs -Filter *.log -ErrorAction SilentlyContinue | Select-Object -Expand Name)
-  $arguments = @("--game_data_root=$wt\game\assets", "--user_data_root=$Build\user_data", '--crackdown_skip_launcher=true',
+  $arguments = @("--game_data_root=$wt\game\assets", "--user_data_root=$Build\user_data",
     '--crackdown_skip_intro=true', '--any360_gpu=true', '--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio',
     '--crackdown_frame_rate=0') + ($v -split ' ' | Where-Object { $_ -and $_ -notlike '@exe:*' })
   if ($Device) { $arguments += "--any360_gpu_device=$Device" }

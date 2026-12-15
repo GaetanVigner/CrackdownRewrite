@@ -16,7 +16,6 @@ $Cases = [ordered]@{
     'game file'        = 'game\Default.xex'
     'disc image'       = 'DVD.iso'
     'stray executable' = 'Default.xex'
-    'updater workspace' = 'trg-update-1234-5678\job.txt'
     'update patch'     = 'Default.xexp'
     'second executable' = 'crackdown_tu6.exe'
     'save snapshots'   = 'save-versions\base\'
@@ -24,8 +23,8 @@ $Cases = [ordered]@{
     'installed update' = 'user_data\title_update\4D5307DC\Default.xexp'
     'installed DLC'    = 'user_data\0000000000000000\4D5307DC\00000002\AA10729E62721B4EAF674486684E31CD9B94AC4F\Digest2.txt'
     'DLC header'       = 'AA10729E62721B4EAF674486684E31CD9B94AC4F.header'
-    'updater pdb'      = 'trg-updater.pdb'
-    'debug file'       = 'trg-updater.debug'
+    'program pdb'      = 'crackdown.pdb'
+    'debug file'       = 'crackdown.debug'
     'renderdoc'        = 'renderdoc.dll'
     'vulkan layer'     = 'VkLayer_test.json'
     'vulkan loader'    = 'vulkan-1.dll'
@@ -34,11 +33,10 @@ $failures = 0
 try {
     foreach ($case in $Cases.Keys) {
         $stage = Join-Path $StageRoot ($case -replace '\W', '_')
-        New-Item -ItemType Directory -Force (Join-Path $stage 'licenses'), (Join-Path $stage 'glyphs'),
-            (Join-Path $stage 'assets\launcher') | Out-Null
-        foreach ($leaf in 'crackdown.exe', 'trg-updater.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'crackdown.toml',
+        New-Item -ItemType Directory -Force (Join-Path $stage 'licenses'), (Join-Path $stage 'glyphs') | Out-Null
+        foreach ($leaf in 'crackdown.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'crackdown.toml',
             'README.txt', 'LICENSE', 'licenses\ReXGlue-LICENSE.txt', 'licenses\THIRD-PARTY-LICENSES.txt',
-            'glyphs\button_glyphs.dds', 'glyphs\button_glyphs.toml', 'assets\launcher\header-art.png') {
+            'glyphs\button_glyphs.dds', 'glyphs\button_glyphs.toml') {
             Set-Content -LiteralPath (Join-Path $stage $leaf) -Value 'placeholder'
         }
         $extra = $Cases[$case]

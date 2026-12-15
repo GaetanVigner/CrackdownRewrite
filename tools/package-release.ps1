@@ -8,8 +8,6 @@
   to continue if the staging folder holds game or user files, then writes dist\Crackdown-v<version>-windows-x64.zip
   and its .sha256 file. The version is the project VERSION in CMakeLists.txt. The build rebuilds the patched ReXGlue
   runtime and GPU plugin first when they do not match patches\rexglue-sdk; the packaging stops unless they do.
-  The update helper, trg-updater.exe, is built with MSYS2 CLANG64 by build-updater.ps1; its debug information,
-  trg-updater.debug, goes to dist\Crackdown-v<version>-windows-x64-symbols\, which is not packaged.
   The ZIP holds one top-level folder named after it; it is extracted again and checked.
 
 .EXAMPLE
@@ -27,22 +25,20 @@ $ErrorActionPreference = 'Stop'
 
 $Root = Split-Path $PSScriptRoot -Parent
 $ReleaseBuild = Join-Path $Root 'build-release'
-$UpdaterBuild = Join-Path $ReleaseBuild 'trg-updater-clang64'
 $Packaging = Join-Path $Root 'packaging'
 . (Join-Path $PSScriptRoot 'build-common.ps1')
 . (Join-Path $PSScriptRoot 'rexruntime-patch.ps1')
 
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
-$RequiredRootFiles = @('crackdown.exe', 'trg-updater.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'crackdown.toml', 'README.txt')
+$RequiredRootFiles = @('crackdown.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'crackdown.toml', 'README.txt')
 $OptionalRootFiles = @('LICENSE')
 $LicenseFiles = @('ReXGlue-LICENSE.txt', 'THIRD-PARTY-LICENSES.txt')
 $GlyphFiles = @('button_glyphs.dds', 'button_glyphs.toml')
-$AssetFiles = @('assets\launcher\header-art.png')
 # Names that mean game data, saves, settings, caches or logs, and the retired second executable (both guests are in crackdown.exe).
 $ForbiddenNames = @('crackdown_tu6.exe', 'save-versions', 'default.xex', 'Default.xexp', 'GameStrings_DLC.str', 'game', 'game-install-temp', 'game-install-backup',
     'user_data', 'title_update', 'dlc-install-temp', 'cache', 'logs', 'settings.toml', '4D5307DC', '$SystemUpdate', 'vulkan-1.dll')
 $ForbiddenPatterns = @('*.xex', '*.xexp', '*.str', '*.header', '*.iso', '*.dvd', '*.dff', '*.xwb', '*.xzp', '*.bik', '*.tpk', '*.spk', '*.log', '*.dmp',
-    '*.pdb', '*.debug', '*.xsh', '*.xpso', '*.bak', '*.tmp', '*.sav', '*.invalid', 'settings.toml.*', 'trg-update-*', '.switch-*', 'VkLayer_*',
+    '*.pdb', '*.debug', '*.xsh', '*.xpso', '*.bak', '*.tmp', '*.sav', '*.invalid', 'settings.toml.*', '.switch-*', 'VkLayer_*',
     'renderdoc*')
 # First bytes of an Xbox 360 package or executable.
 $ForbiddenMagic = @('LIVE', 'PIRS', 'CON ', 'XEX2')
@@ -78,15 +74,9 @@ function Test-ReleaseFolder([string]$Dir) {
         $parts = $relative -split '\\'
         if ($parts.Count -eq 1) {
             if ($item.PSIsContainer) {
-                if (@('licenses', 'glyphs', 'assets') -notcontains $item.Name) { $problems.Add("unexpected folder: $relative") }
+                if (@('licenses', 'glyphs') -notcontains $item.Name) { $problems.Add("unexpected folder: $relative") }
             }
             elseif ($allowedRoot -notcontains $item.Name) { $problems.Add("unexpected file: $relative") }
-        } elseif ($parts[0] -eq 'assets') {
-            if ($item.PSIsContainer) {
-                if ($relative -ne 'assets\launcher') { $problems.Add("unexpected folder: $relative") }
-            } elseif ($AssetFiles -notcontains $relative) {
-                $problems.Add("unexpected item: $relative")
-            }
         } elseif ($parts.Count -gt 2 -or $item.PSIsContainer -or
                   -not (($parts[0] -eq 'licenses' -and $LicenseFiles -contains $item.Name) -or
                         ($parts[0] -eq 'glyphs' -and $GlyphFiles -contains $item.Name))) {
@@ -101,9 +91,6 @@ function Test-ReleaseFolder([string]$Dir) {
     }
     foreach ($leaf in $GlyphFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $base "glyphs\$leaf") -PathType Leaf)) { $problems.Add("missing: glyphs\$leaf") }
-    }
-    foreach ($asset in $AssetFiles) {
-        if (-not (Test-Path -LiteralPath (Join-Path $base $asset) -PathType Leaf)) { $problems.Add("missing: $asset") }
     }
     return $problems
 }
@@ -131,7 +118,7 @@ function Expand-ReleaseZip([string]$Zip) {
     return $target
 }
 
-# The updater installs the files at the root or inside one top-level folder.
+# The ZIP holds the files at the root or inside one top-level folder.
 function Get-ZipContentRoot([string]$Folder) {
     $items = @(Get-ChildItem -LiteralPath $Folder -Force)
     if ($items.Count -eq 1 -and $items[0].PSIsContainer) { return $items[0].FullName }
@@ -157,7 +144,6 @@ $Version = $Matches[1]
 $Name = "Crackdown-v$Version-windows-x64"
 $Dist = Join-Path $Root 'dist'
 $Stage = Join-Path $Dist $Name
-$Symbols = Join-Path $Dist "$Name-symbols"
 $Zip = Join-Path $Dist "$Name.zip"
 $ShaFile = Join-Path $Dist "$Name.sha256"
 
@@ -169,7 +155,6 @@ if (-not $SkipBuild) {
     if ($Clean) { $build.Clean = $true }
     & (Join-Path $PSScriptRoot 'build.ps1') @build
     if ($LASTEXITCODE) { throw "The Release build failed ($LASTEXITCODE)" }
-    & (Join-Path $PSScriptRoot 'build-updater.ps1') -OutDir $UpdaterBuild
 }
 
 # rexruntime.dll and rexgpu-xenos.dll must be the project's patched builds of the current patches.
@@ -186,32 +171,16 @@ foreach ($leaf in @('crackdown.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'crac
         throw "Release build output is missing $leaf (run without -SkipBuild)"
     }
 }
-$Updater = Join-Path $UpdaterBuild 'trg-updater.exe'
-$UpdaterDebug = Join-Path $UpdaterBuild 'trg-updater.debug'
-foreach ($file in $Updater, $UpdaterDebug) {
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $file (run without -SkipBuild)" }
-}
-$updaterTime = (Get-Item -LiteralPath $Updater).LastWriteTimeUtc
-$updaterInputs = @(Get-ChildItem -LiteralPath (Join-Path $Root 'src\updater') -Recurse -File) + @(Get-Item -LiteralPath (Join-Path $PSScriptRoot 'build-updater.ps1'))
-$newer = @($updaterInputs | Where-Object { $_.LastWriteTimeUtc -gt $updaterTime })
-if ($newer.Count) { throw "$Updater is older than $($newer[0].FullName) (run without -SkipBuild)" }
 
 New-Item -ItemType Directory -Force $Dist | Out-Null
-foreach ($old in $Stage, $Symbols) { if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force } }
-New-Item -ItemType Directory $Stage, (Join-Path $Stage 'licenses'), (Join-Path $Stage 'glyphs'), $Symbols | Out-Null
-Copy-Item -LiteralPath $UpdaterDebug $Symbols
+foreach ($old in @($Stage)) { if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force } }
+New-Item -ItemType Directory $Stage, (Join-Path $Stage 'licenses'), (Join-Path $Stage 'glyphs') | Out-Null
 
 foreach ($leaf in @('crackdown.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'crackdown.toml')) {
     Copy-Item (Join-Path $ReleaseBuild $leaf) $Stage
 }
-Copy-Item -LiteralPath $Updater $Stage
 foreach ($leaf in $GlyphFiles) {
     Copy-Item (Join-Path $ReleaseBuild "glyphs\$leaf") (Join-Path $Stage 'glyphs')
-}
-$AssetDir = Join-Path $Stage 'assets\launcher'
-New-Item -ItemType Directory -Force $AssetDir | Out-Null
-foreach ($asset in $AssetFiles) {
-    Copy-Item -LiteralPath (Join-Path $Root $asset) $AssetDir
 }
 foreach ($leaf in @('rexruntime.dll', 'rexgpu-xenos.dll')) {
     if ((Get-FileSha256 (Join-Path $Stage $leaf)) -ne (Get-FileSha256 (Join-Path $layout.SdkDir "bin\$leaf"))) {
@@ -231,17 +200,6 @@ foreach ($leaf in $LicenseFiles) {
 }
 $readme = (Get-Content (Join-Path $Packaging 'README.txt') -Raw).Replace('@VERSION@', $Version) -replace "\r?\n", "`r`n"
 [IO.File]::WriteAllText((Join-Path $Stage 'README.txt'), $readme, $Utf8NoBom)
-
-# The update helper runs alone from a temporary folder, so it must not need any runtime library from the installation.
-$helperText = $Latin1.GetString([IO.File]::ReadAllBytes((Join-Path $Stage 'trg-updater.exe')))
-$helper = @()
-foreach ($dependency in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'ucrtbase.dll', 'libc++.dll', 'rexruntime.dll', 'crackdown.exe') {
-    if ($helperText.IndexOf($dependency, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $helper += "trg-updater.exe refers to $dependency" }
-}
-if ($helper.Count) { Write-Problems $helper; throw 'trg-updater.exe is not self-contained' }
-if ($helperText.IndexOf('.debug_', [StringComparison]::Ordinal) -ge 0 -or $helperText.IndexOf('trg-updater.debug', [StringComparison]::Ordinal) -lt 0) {
-    throw 'trg-updater.exe is not the build-updater.ps1 build without debug information (run without -SkipBuild)'
-}
 
 $problems = Test-ReleaseFolder $Stage
 if ($problems.Count) { Write-Problems $problems; throw 'The staging folder holds files that must not be released' }
@@ -284,7 +242,6 @@ Write-Host '===================================================='
 Write-Host "  ZIP:     $Zip ($([math]::Round((Get-Item $Zip).Length / 1MB, 1)) MB)"
 Write-Host "  SHA-256: $hash"
 Write-Host "  Hash file: $ShaFile"
-Write-Host "  Symbols: $Symbols (not in the package)"
 Write-Host "  Contents (inside $Name/):"
 foreach ($entry in $entries) { Write-Host "    $entry" }
 Write-Host ''

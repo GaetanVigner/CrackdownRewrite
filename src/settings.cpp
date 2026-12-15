@@ -21,19 +21,11 @@
 #include "internal_render_scale.h"
 #include "keybinds.h"
 #include "language_setting.h"
-#include "mouse_look.h"
 #include "multisampling.h"
 #include "platform.h"
 #include "presentation_setting.h"
 #include "settings_file.h"
 
-REXCVAR_DEFINE_BOOL(crackdown_launcher, true, "Crackdown",
-                    "Show the launcher before the game starts (hold Shift at start to force it)");
-// Off in this fork: its builds are not the upstream releases, and an upstream update would replace them.
-REXCVAR_DEFINE_BOOL(crackdown_update_check, false, "Crackdown",
-                    "Check GitHub for a newer release when the launcher opens, and offer to install it");
-REXCVAR_DEFINE_BOOL(crackdown_skip_launcher, false, "Crackdown",
-                    "Skip the launcher once (set when the launcher restarts the game)");
 REXCVAR_DEFINE_INT32(crackdown_frame_rate, 60, "Crackdown",
                      "Frame rate: 30 (the console's), 60, 90, 120, 144, 165, 240, or 0 for unlimited; other values "
                      "use 60");
@@ -53,13 +45,6 @@ REXCVAR_DEFINE_STRING(crackdown_aspect_ratio, "16:9", "Crackdown",
                       "Aspect ratio the game renders in: 16:9, 16:10, 21:9, 32:9, 4:3 or 5:4 (applied at start)");
 REXCVAR_DEFINE_STRING(crackdown_language, "en-US", "Crackdown",
                       "Game language as a Local folder name, such as en-US or fr-FR (applied at start)");
-REXCVAR_DEFINE_INT32(crackdown_launcher_x, 0, "Crackdown", "Launcher window left edge, written by the launcher");
-REXCVAR_DEFINE_INT32(crackdown_launcher_y, 0, "Crackdown", "Launcher window top edge, written by the launcher");
-REXCVAR_DEFINE_INT32(crackdown_launcher_width, 0, "Crackdown",
-                     "Launcher window restored width, written by the launcher");
-REXCVAR_DEFINE_INT32(crackdown_launcher_height, 0, "Crackdown",
-                     "Launcher window restored height, written by the launcher");
-REXCVAR_DEFINE_BOOL(crackdown_launcher_maximized, false, "Crackdown", "Launcher window was maximized when closed");
 REXCVAR_DEFINE_BOOL(cheat_infinite_health, false, "Crackdown", "Infinite Health cheat");
 REXCVAR_DEFINE_INT32(cheat_movement_speed, 0, "Crackdown", "Movement Speed cheat: 0 (Off), 2, 4, 6, 8 or 10");
 REXCVAR_DEFINE_INT32(cheat_jump_height, 0, "Crackdown", "Jump Height cheat: 0 (Off), 2, 4, 6, 8 or 10");
@@ -71,15 +56,12 @@ REXCVAR_DEFINE_INT32(cheat_agility_orbs_on_map, 0, "Crackdown",
                      "Uncollected agility orbs: 0 (Off), 1 (Minimap) or 2 (Minimap and world map)");
 REXCVAR_DEFINE_INT32(cheat_hidden_orbs_on_map, 0, "Crackdown",
                      "Uncollected hidden orbs: 0 (Off), 1 (Minimap) or 2 (Minimap and world map)");
-REXCVAR_DEFINE_BOOL(crackdown_launcher_fullscreen, false, "Crackdown",
-                    "Launcher was left in its own F11 fullscreen, written by the launcher");
 
 namespace crackdown {
 namespace {
 
 const std::vector<std::string> kGameSettingKeys = [] {
   std::vector<std::string> keys = {
-      "crackdown_launcher",
       "crackdown_skip_intro",
       "crackdown_frame_rate",
       "crackdown_show_render_resolution",
@@ -117,38 +99,6 @@ const std::vector<std::string> kGameSettingKeys = [] {
   return keys;
 }();
 
-const std::vector<std::string> kWindowKeys = {
-    "window_width",
-    "window_height",
-    "monitor",
-    kTearingSetting,
-    "crackdown_graphics_adapter",
-};
-
-// Cheats are read while the game runs, so changing one never needs a new process.
-bool IsCheatKey(std::string_view key) { return key.substr(0, 6) == "cheat_"; }
-
-// Settings the running session reads itself, so changing one never needs a new process.
-bool IsLiveKey(std::string_view key) { return IsCheatKey(key) || key == "crackdown_detailed_logging"; }
-
-bool IsWindowKey(std::string_view key) {
-  return std::find(kWindowKeys.begin(), kWindowKeys.end(), key) != kWindowKeys.end();
-}
-
-// Monitor 0 (Default) is the primary display, as monitor 1 is.
-std::string WindowValue(std::string_view key, const std::string& value) {
-  if (key == "monitor") {
-    return std::to_string(std::max(1, std::atoi(value.c_str())));
-  }
-  return value;
-}
-
-std::string ClampedSensitivity(const std::string& value) {
-  const double parsed = std::atof(value.c_str());
-  return std::to_string(
-      std::clamp(parsed > 0.0 ? parsed : 1.0, mouse_look::kMinSensitivity, mouse_look::kMaxSensitivity));
-}
-
 std::string TomlValue(std::string_view key, const std::string& value) {
   const rex::cvar::FlagEntry* info = rex::cvar::GetFlagInfo(key);
   if (!info || info->type != rex::cvar::FlagType::String) {
@@ -185,7 +135,7 @@ trg::TextFileSettings OpenPlayerFile(const std::filesystem::path& path) {
   std::error_code ec;
   std::filesystem::create_directories(path.parent_path(), ec);
   if (!std::filesystem::exists(path, ec)) {
-    std::ofstream(path) << "# Crackdown player settings, written by the launcher.\n"
+    std::ofstream(path) << "# Crackdown player settings.\n"
                            "# Loaded after crackdown.toml. Remove a line to use the shipped value.\n";
   }
   return trg::TextFileSettings(Utf8(path));
@@ -236,18 +186,6 @@ void SyncSavedCheats() {
   cheats::SetSavedValue(Cheat::VehicleSpeed, REXCVAR_GET(cheat_vehicle_speed));
   cheats::SetSavedValue(Cheat::AgilityOrbsOnMap, REXCVAR_GET(cheat_agility_orbs_on_map));
   cheats::SetSavedValue(Cheat::HiddenOrbsOnMap, REXCVAR_GET(cheat_hidden_orbs_on_map));
-}
-
-WindowPlacement SavedLauncherPlacement() {
-  struct Cvars {
-    int GetInt(const char* key, int) const { return std::atoi(rex::cvar::GetFlagByName(key).c_str()); }
-    bool GetBool(const char* key, bool) const { return rex::cvar::GetFlagByName(key) == "true"; }
-  };
-  return ReadPlacement(Cvars{});
-}
-
-bool SavedLauncherFullscreen() {
-  return REXCVAR_GET(crackdown_launcher_fullscreen);
 }
 
 namespace {
@@ -388,29 +326,6 @@ void GameSettings::ResetToDefaults() {
   }
 }
 
-void GameSettings::Apply() const {
-  for (const auto& [key, value] : pending_) {
-    if (IsWindowKey(key) || key == kFullscreenKey || rex::cvar::GetFlagByName(key) == value) {
-      continue;
-    }
-    rex::cvar::SetFlagByName(key, key == "mnk_sensitivity" ? ClampedSensitivity(value) : value);
-  }
-  ApplyAspectRatio();
-  ApplyInternalRenderPath();
-  ApplyMultisampling();
-  ApplyVulkanDepth();
-  mouse_look::Configure();
-  SyncSavedCheats();
-}
-
-void GameSettings::ApplyDisplayMode() const {
-  const auto pending = pending_.find(kFullscreenKey);
-  if (pending == pending_.end() || rex::cvar::GetFlagByName(kFullscreenKey) == pending->second) {
-    return;
-  }
-  rex::cvar::SetFlagByName(kFullscreenKey, pending->second);
-}
-
 void ApplyMultisampling() {
   rex::cvar::SetFlagByName("native_2x_msaa",
                            Native2xMsaaFor(REXCVAR_GET(crackdown_msaa_compatibility)) ? "true" : "false");
@@ -479,39 +394,6 @@ void ApplyGraphicsAdapter() {
   rex::cvar::SetFlagByName("d3d12_adapter", std::to_string(*index));
   rex::cvar::SetFlagByName("crackdown_graphics_adapter", std::to_string(*index));
 #endif
-}
-
-void GameSettings::MarkWindowCreated() {
-  window_created_.clear();
-  for (const std::string& key : kWindowKeys) {
-    window_created_[key] = rex::cvar::GetFlagByName(key);
-  }
-}
-
-bool GameSettings::WindowChanged() const {
-  for (const std::string& key : kWindowKeys) {
-    const auto created = window_created_.find(key);
-    const std::string created_value = created == window_created_.end() ? std::string() : created->second;
-    if (WindowValue(key, Get(key)) != WindowValue(key, created_value)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-void GameSettings::MarkRuntimeBuilt() { runtime_built_ = pending_; }
-
-bool GameSettings::RuntimeChanged() const {
-  const auto value_of = [](const std::map<std::string, std::string>& values, const std::string& key) {
-    const auto found = values.find(key);
-    return found == values.end() ? std::string() : found->second;
-  };
-  for (const std::string& key : kGameSettingKeys) {
-    if (key != kFullscreenKey && !IsLiveKey(key) && value_of(pending_, key) != value_of(runtime_built_, key)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 }  // namespace crackdown

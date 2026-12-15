@@ -42,7 +42,7 @@ struct AspectWindowSize {
   AspectRatio aspect;
 };
 
-// Logical pixels. The launcher lists only the sizes of the selected format that fit its display.
+// Logical pixels: the window sizes of each format.
 inline constexpr AspectWindowSize kWindowSizes[] = {
     {1280, 720, AspectRatio::k16x9},   {1600, 900, AspectRatio::k16x9},   {1920, 1080, AspectRatio::k16x9},
     {2560, 1440, AspectRatio::k16x9},  {1280, 800, AspectRatio::k16x10},  {1440, 900, AspectRatio::k16x10},

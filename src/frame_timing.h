@@ -23,7 +23,7 @@ inline constexpr std::array<int, 8> kFrameRates = {30, 60, 90, 120, 144, 165, 24
 inline constexpr double kMinMeasuredFrameSeconds = 0.00025;
 inline constexpr double kMaxMeasuredFrameSeconds = 1.0 / kOriginalFrameRate;
 
-// The launcher's choices; any other value (an old or hand-edited one) is the default.
+// The supported rates; any other value (an old or hand-edited one) is the default.
 constexpr int NormalizeFrameRate(int rate) {
   return std::find(kFrameRates.begin(), kFrameRates.end(), rate) != kFrameRates.end() ? rate : kDefaultFrameRate;
 }
@@ -36,7 +36,7 @@ inline int ParseFrameRate(std::string_view text) {
   return error == std::errc() && stop == end ? NormalizeFrameRate(rate) : kDefaultFrameRate;
 }
 
-// The launcher's Frame rate choices as {value, label}.
+// The Frame rate choices as {value, label}.
 inline std::vector<std::pair<std::string, std::string>> FrameRateOptions() {
   std::vector<std::pair<std::string, std::string>> options;
   for (const int rate : kFrameRates) {

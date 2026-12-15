@@ -6,44 +6,43 @@ your own copy of Crackdown for Xbox 360 (disc image or extracted files).
 
 First start
 -----------
-1. Run crackdown.exe. The launcher opens.
-2. On the Play page choose "Install from disc image..." and pick your disc
-   image (.iso), or "Install from folder..." for the extracted disc files. The
-   files are checked and copied to the "game" folder next to crackdown.exe.
-3. Press Play.
+1. Put your copy of the game in the "game" folder next to crackdown.exe: either
+   activate it with your disc in Any360Launcher, which checks and copies the
+   files, or copy the extracted disc files there yourself.
+2. Start crackdown.exe, or start it from Any360Launcher, which also sets the
+   options (resolution scale, frame rate, anti-aliasing, controls).
 
-Hold Shift while starting to open the launcher again. The launcher saves your
-display, graphics and gameplay choices. A window size or monitor change
-restarts the game once so the new window is used.
+Without usable game files the program says what is missing and exits.
 
 Where your data lives
 ---------------------
-  game\        installed game files
-  user_data\   saves, profile, cache and settings.toml
+  game\        game files
+  user_data\   saves, profile, cache, DLC, the title update and settings.toml
   logs\        log files
 
 Everything is kept next to crackdown.exe. If that folder is read-only, the
-program uses a per-user folder and says so in the launcher. Delete
+program uses a per-user folder and says so in its log. Delete
 user_data\settings.toml to reset your settings; a damaged settings file is
 set aside as settings.toml.invalid and replaced automatically.
 
-Updates
--------
-The launcher checks the project's GitHub releases once per start. When a newer
-release exists, an update banner appears in the header; nothing is installed
-until you choose UPDATE NOW and then RESTART TO UPDATE. The update replaces only
-the port's own program files. Game files, DLC, user_data, saves, settings, logs
-and caches are kept.
+Settings
+--------
+user_data\settings.toml holds your settings, as key = value lines that
+override crackdown.toml. Any360Launcher passes the options it offers as
+command-line arguments instead. Keyboard and mouse play is mnk_mode = true;
+the mouse sensitivity is mnk_sensitivity.
+
+DLC and Title Update 6 already installed in user_data keep working. This
+package has no installer for new ones.
 
 Keys
 ----
   F11    toggle fullscreen / windowed
   F2     show or hide the frame counter
   F7     achievements
-  F10    cheats menu (settings are on the launcher's Cheats page)
+  F10    cheats menu (its changes last for this session)
 
-Keyboard and mouse can be enabled on the launcher's Controls page, which also
-lists the keys and sets the mouse sensitivity. Xbox controllers keep working.
+Xbox controllers keep working.
 
 Needs
 -----

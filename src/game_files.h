@@ -39,7 +39,7 @@ struct GameFiles {
   std::string detail;  // for the log
 };
 
-// The one readiness check: the launcher, the install verification and the clean-start decision all use it.
+// The one readiness check: the start-up check, the install verification and the clean-start decision all use it.
 // File names are matched case-insensitively. Cheap enough to run at every start.
 GameFiles CheckGameFiles(const std::filesystem::path& game_dir, const GameDescriptor& game = CrackdownGame());
 

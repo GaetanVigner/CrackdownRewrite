@@ -260,7 +260,6 @@ void TestCursorWiring() {
   CHECK(Has(app, "AttachWindowHost("));
   CHECK(Has(app, "WantCaptureMouse"));
   CHECK(Has(app, "CreateCursorSync(imgui_drawer())"));
-  CHECK(Has(app, "SetCursorOverlayOpen(launcher_open_)"));
   CHECK(Has(app, "SetCursorOverlayOpen(true)"));
   CHECK(Has(app, "SetCursorOverlayOpen(false)"));
   CHECK(Has(app, "DetachWindowHost();"));

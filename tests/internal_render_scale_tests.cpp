@@ -15,7 +15,7 @@ void TestChoices() {
   CHECK(NormalizeInternalRenderScale(200) == 100);
 }
 
-// Matches TextureCache::GetConfigInternalRenderScale in patch 0047 at every render resolution the launcher offers.
+// Matches TextureCache::GetConfigInternalRenderScale in patch 0047 at every supported render resolution.
 void TestSplit() {
   for (int scale = 1; scale <= 4; ++scale) {
     const InternalRenderSplit native = SplitInternalRenderScale(scale, 100);

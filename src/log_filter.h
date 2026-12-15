@@ -16,7 +16,7 @@ bool ShouldLogInMinimalMode(spdlog::level::level_enum level, std::string_view ca
 bool DetailedLoggingEnabled();
 
 // Adds the Minimal filter to the file sink, or removes it, to match the setting. Call it again
-// after the launcher applies the player's choice; the runtime is not started while it changes.
+// when the setting changes; the runtime is not started while it changes.
 void ApplyDetailedLogging();
 
 bool MinimalLogFilterInstalled();

@@ -1,14 +1,14 @@
 #pragma once
 
+#include <algorithm>
 #include <filesystem>
+#include <functional>
+#include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
-
-#include "window_placement.h"
-
-struct ImGuiIO;
 
 inline constexpr char kWindowTitle[] = "Crackdown Recompiled";
 
@@ -59,13 +59,10 @@ struct GraphicsFallbackInfo {
   bool game_files_ready = false;
 };
 
-// Tells the player that graphics could not start. Windows shows a message box. Linux opens the launcher's window,
-// drawn on an SDL surface with no GPU: it shows the game files and graphics status, and Play explains the failure.
-// Returns when the player closes it.
-void RunLauncherWithoutGraphics(const GraphicsFallbackInfo& info);
-
-// True while Shift is held. On Linux SDL only knows the keyboard once a window has focus.
-bool ShiftHeld();
+// Tells the player that graphics could not start. Windows shows a message box. Linux opens a window drawn on an SDL
+// surface with no GPU: it shows the game files and graphics status, and Play explains the failure. Returns when the
+// player closes it.
+void ShowGraphicsError(const GraphicsFallbackInfo& info);
 
 struct MonitorInfo {
   int left = 0, top = 0;                // physical pixels
@@ -83,44 +80,5 @@ MonitorInfo MonitorForSetting(int monitor);
 
 // Logs when the window did not open on the display the monitor setting names.
 void CheckWindowDisplay(void* native_window, int monitor);
-
-// Display work areas in screen pixels.
-std::vector<Rect> WorkAreas();
-
-// The native window's state, or nothing when the handle is not a window.
-std::optional<WindowState> QueryWindowState(void* native_handle);
-
-// Puts the window at the placement: the restored rectangle first, then maximized when asked.
-void ApplyWindowPlacement(void* native_handle, const WindowPlacement& placement);
-
-struct PreShowResult {
-  WindowPlacement startup;  // where the window was created
-  WindowPlacement applied;
-};
-
-// Applies the plan to the next top-level window of this thread before it is first shown. Windows only: elsewhere
-// the launcher places the window once it exists.
-void InstallPreShowPlacement(const PreShowPlan& plan, const WindowPlacement& saved);
-
-// Set once the window has been shown; empty when no window was placed.
-std::optional<PreShowResult> TakePreShowResult();
-
-// Starts a new instance with this run's command line plus `extra_args`.
-bool RelaunchSelf(std::wstring_view extra_args);
-
-// Feeds an Xbox controller to Dear ImGui while the launcher is open. The runtime's own input system only starts
-// with the game.
-class LauncherGamepad {
- public:
-  void Update(ImGuiIO& io);
-  void Release(ImGuiIO& io);
-
- private:
-  int pad_ = -1;
-  double next_scan_ = 0.0;
-#if !defined(_WIN32)
-  bool subsystem_ = false;
-#endif
-};
 
 }  // namespace crackdown

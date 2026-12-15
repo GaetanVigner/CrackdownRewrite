@@ -90,7 +90,7 @@ void TestClassification() {
   using spdlog::level::trace;
   using spdlog::level::warn;
 
-  CHECK(!crackdown::ShouldLogInMinimalMode(info, "core", "Launcher shown"));
+  CHECK(!crackdown::ShouldLogInMinimalMode(info, "core", "Window shown"));
   CHECK(!crackdown::ShouldLogInMinimalMode(info, "core", "Scheduling: high priority"));
   CHECK(!crackdown::ShouldLogInMinimalMode(info, "core", "Initializing shader storage for title 4D5307DC..."));
   CHECK(!crackdown::ShouldLogInMinimalMode(info, "gpu", "GPU wait for idle = 00000000"));
@@ -220,14 +220,14 @@ void TestSessionLifecycle(const std::filesystem::path& dir) {
 
   SetDetailedLogging(true);
   CHECK(!crackdown::MinimalLogFilterInstalled());
-  REXLOG_INFO("launcher detailed segment");
+  REXLOG_INFO("parent detailed segment");
   REXLOG_INFO("ordinary detailed chatter one");
   rex::FlushLogging();
   CHECK(crackdown::ActiveLogFile() == active);
 
   SetDetailedLogging(false);
   CHECK(crackdown::MinimalLogFilterInstalled());
-  REXLOG_INFO("launcher minimal segment");
+  REXLOG_INFO("parent minimal segment");
   REXLOG_INFO("ordinary detailed chatter two");
   REXLOG_INFO("Windows crash reporting enabled for current log.");
   REXLOG_WARN("a warning survives");
@@ -249,8 +249,8 @@ void TestSessionLifecycle(const std::filesystem::path& dir) {
   CHECK(crackdown::ActiveLogFile() == active);
   CHECK(RegistryFileSink() == file);
   const std::string log = ReadText(active);
-  CHECK(Has(log, "launcher detailed segment"));
-  CHECK(!Has(log, "launcher minimal segment"));
+  CHECK(Has(log, "parent detailed segment"));
+  CHECK(!Has(log, "parent minimal segment"));
   CHECK(Has(log, "game detailed segment"));
   CHECK(!Has(log, "game minimal segment"));
   CHECK(Has(log, "ordinary detailed chatter one"));
@@ -427,7 +427,7 @@ int RunChildMode(const std::wstring& mode, const std::filesystem::path& dir) {
     return 0;
   }
   if (mode == L"handoff-parent") {
-    REXLOG_INFO("launcher minimal segment");
+    REXLOG_INFO("parent minimal segment");
     crackdown::BeginSessionLogHandoff();
     if (!StartChild(L"--child handoff-child \"" + dir.wstring() + L"\"")) {
       crackdown::CancelSessionLogHandoff();
@@ -436,7 +436,7 @@ int RunChildMode(const std::wstring& mode, const std::filesystem::path& dir) {
     return 0;
   }
   if (mode == L"handoff-crash-parent") {
-    REXLOG_INFO("launcher minimal segment");
+    REXLOG_INFO("parent minimal segment");
     crackdown::BeginSessionLogHandoff();
     if (!StartChild(L"--child handoff-crash-child \"" + dir.wstring() + L"\"")) {
       crackdown::CancelSessionLogHandoff();
@@ -480,7 +480,7 @@ int RunChildMode(const std::wstring& mode, const std::filesystem::path& dir) {
   }
   if (mode == L"transition-on-off") {
     SetDetailedLogging(true);
-    REXLOG_INFO("launcher detailed segment");
+    REXLOG_INFO("parent detailed segment");
     SetDetailedLogging(false);
     REXLOG_INFO("game minimal segment");
     REXLOG_INFO("Windows crash reporting enabled for current log.");
@@ -489,7 +489,7 @@ int RunChildMode(const std::wstring& mode, const std::filesystem::path& dir) {
   }
   if (mode == L"transition-off-on") {
     SetDetailedLogging(false);
-    REXLOG_INFO("launcher minimal segment");
+    REXLOG_INFO("parent minimal segment");
     REXLOG_INFO("Crackdown port 0.4.0 (x86-64, Direct3D 12, ReXGlue SDK 0.10.0)");
     SetDetailedLogging(true);
     REXLOG_INFO("game detailed segment");
@@ -497,7 +497,7 @@ int RunChildMode(const std::wstring& mode, const std::filesystem::path& dir) {
   }
   if (mode == L"transition-on-off-on") {
     SetDetailedLogging(true);
-    REXLOG_INFO("launcher detailed segment");
+    REXLOG_INFO("parent detailed segment");
     SetDetailedLogging(false);
     REXLOG_INFO("game minimal segment");
     SetDetailedLogging(true);
@@ -520,7 +520,7 @@ int RunChildMode(const std::wstring& mode, const std::filesystem::path& dir) {
     }
     if (mode == L"crash-transition") {
       SetDetailedLogging(true);
-      REXLOG_INFO("launcher detailed segment");
+      REXLOG_INFO("parent detailed segment");
       SetDetailedLogging(false);
       REXLOG_INFO("game minimal segment");
       REXLOG_INFO("Windows crash reporting enabled for current log.");
@@ -606,7 +606,7 @@ void TestChildProcesses(const std::filesystem::path& root) {
   const std::string off_on_text = off_on_log.empty() ? std::string() : ReadText(off_on_log);
   CHECK(Has(off_on_text, "Crackdown port 0.4.0"));
   CHECK(Has(off_on_text, "game detailed segment"));
-  CHECK(!Has(off_on_text, "launcher minimal segment"));
+  CHECK(!Has(off_on_text, "parent minimal segment"));
 
   const std::filesystem::path on_off_on = root / "child_on_off_on";
   std::filesystem::create_directories(on_off_on);
@@ -614,7 +614,7 @@ void TestChildProcesses(const std::filesystem::path& root) {
   const std::filesystem::path on_off_on_log = OnlyLog(on_off_on);
   CHECK(!on_off_on_log.empty());
   const std::string on_off_on_text = on_off_on_log.empty() ? std::string() : ReadText(on_off_on_log);
-  CHECK(Has(on_off_on_text, "launcher detailed segment"));
+  CHECK(Has(on_off_on_text, "parent detailed segment"));
   CHECK(Has(on_off_on_text, "game detailed segment"));
   CHECK(!Has(on_off_on_text, "game minimal segment"));
 
@@ -630,14 +630,14 @@ void TestChildProcesses(const std::filesystem::path& root) {
   CHECK(!crash_transition_log.empty());
   const std::string crash_transition_text =
       crash_transition_log.empty() ? std::string() : ReadText(crash_transition_log);
-  CHECK(Has(crash_transition_text, "launcher detailed segment"));
+  CHECK(Has(crash_transition_text, "parent detailed segment"));
   CHECK(Has(crash_transition_text, "Windows crash reporting enabled for current log."));
   CHECK(Has(crash_transition_text, "CRASH REPORT"));
   CHECK(!Has(crash_transition_text, "game minimal segment"));
   CHECK(!AnyFile(crash_transition, "crash-", ".txt"));
   CHECK(!AnyFile(crash_transition, "", ".dmp"));
 
-  // The launcher hands its Detailed-off session to the replacement process: the parent must not
+  // A parent hands its Detailed-off session to a replacement process: the parent must not
   // delete the shared log, and the child appends to the same file instead of allocating another.
   const std::filesystem::path handoff = root / "child_handoff";
   std::filesystem::create_directories(handoff);
@@ -648,7 +648,7 @@ void TestChildProcesses(const std::filesystem::path& root) {
   const std::string handoff_text = handoff_log.empty() ? std::string() : ReadText(handoff_log);
   CHECK(Has(handoff_text, "Crackdown port 0.4.0"));
   CHECK(Has(handoff_text, "game detailed segment"));
-  CHECK(!Has(handoff_text, "launcher minimal segment"));
+  CHECK(!Has(handoff_text, "parent minimal segment"));
   CHECK(CountOfLogFiles(handoff) == 1);
 
   // A crash in the replacement process appends its report to the same inherited log.
@@ -699,15 +699,6 @@ void TestWiring() {
   const std::string header = ReadSource("settings.h");
   CHECK(Has(header, "REXCVAR_DECLARE(bool, crackdown_detailed_logging);"));
 
-  const std::string launcher = ReadSource("launcher.cpp");
-  CHECK(Has(launcher, "ui.Heading(\"Diagnostics\")"));
-  CHECK(Has(launcher, "ui.Toggle(\"Detailed logging\""));
-  CHECK(Has(launcher, "Keeps logs for normal sessions. Crash diagnostics are always preserved."));
-  CHECK(Has(launcher, "\"crackdown_detailed_logging\", true)"));
-  CHECK(Has(launcher, "rex::cvar::SetFlagByName(\"crackdown_detailed_logging\""));
-  CHECK(Has(launcher, "ApplyDetailedLogging();"));
-  CHECK(Has(launcher, "Open logs folder"));
-
   const std::string session = ReadSource("session_log.cpp");
   CHECK(Has(session, "crackdown::ActiveLogFile()") || Has(session, "ActiveLogFile()"));
   CHECK(Has(session, "DetailedLoggingEnabled()"));
@@ -732,10 +723,6 @@ void TestWiring() {
   CHECK(!Has(app, "crash-"));
   CHECK(!Has(app, ".dmp"));
   CHECK(!Has(app, "MiniDump"));
-
-  const std::string platform = ReadSource("platform.cpp");
-  CHECK(Has(platform, "BeginSessionLogHandoff();"));
-  CHECK(Has(platform, "CancelSessionLogHandoff();"));
 
   const std::string closing = FunctionBody(app, "void OnClosing(");
   CHECK(Has(closing, "HardExitFromUIThread();"));

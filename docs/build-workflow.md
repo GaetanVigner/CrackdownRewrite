@@ -49,13 +49,12 @@ control-flow hash, and the build silences the out-of-date warnings), so a stale 
 never a failed build. Static functions are named with their source path, so their part of the profile only applies to a
 clone at the same path as the one it was made in; member and other external functions match anywhere.
 
-## Tests, launcher and packaging
+## Tests and packaging
 
-    .\tools\test.ps1                         # pure-logic tests (user data, settings file, window placement, installer, ...)
+    .\tools\test.ps1                         # pure-logic tests (user data, settings file, installer, ...)
     .\tools\build.ps1 -Target <names>        # runtime-linked tests (allocator stress, title-thread shutdown, RenderDoc detect)
     .\tools\test-release-check.ps1           # the release scanner accepts a clean folder and refuses player data and game files
     .\tools\package-release.ps1              # local Release build and dist\Crackdown-v<version>-windows-x64.zip
-    .\tools\stamp-release-hashes.ps1         # writes the artifacts' SHA-256 into the release notes
 
 Two kinds of tests compare outputs:
 
@@ -82,12 +81,10 @@ the host GPU time and its categories, the IssueDraw sections and the errors of e
 
 `package-release.ps1` builds into `build-release\`, stages only the allow-listed files and refuses to continue if
 the staging folder holds game files, saves, logs, settings or local paths. Nothing is published or uploaded.
-The packaged `trg-updater.exe` is built by `tools\build-updater.ps1` with MSYS2 CLANG64 (static, Windows system DLLs
-only); its `trg-updater.debug` goes to `dist\Crackdown-v<version>-windows-x64-symbols\`, outside the ZIP.
-
-The launcher is the TRG library in `third_party/trg-launcher` (git submodule, pinned commit). CMake copies it to
-`<build dir>/trg-launcher-patched`, applies `patches/trg-launcher` to that copy, and builds it there, so the submodule
-checkout stays clean. It has no upstream license file; get one from its author before distributing a package.
+The port has no launcher of its own: Any360Launcher activates the game files and starts it with its options. The
+player settings file is read with the settings store kept from TRG Launcher 1.1.0 in `third_party/trg` (MIT,
+`third_party/trg/NOTICE.md` lists what was kept). Upstream TRG Launcher has no license file; get one from its author
+before distributing a package.
 
 Patches with a `.windows` or `.linux` suffix apply only on that platform; unsuffixed patches apply everywhere (since
 2026-10-29 every patch but three Linux ones is unsuffixed).

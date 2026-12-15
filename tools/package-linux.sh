@@ -84,7 +84,6 @@ echo "glibc $HOST_GLIBC"
   echo "WARNING: this AppImage will need glibc $HOST_GLIBC; release builds use Ubuntu 20.04 (glibc $MAX_GLIBC)" >&2
 
 echo "== Inputs"
-[ -f "$ROOT/third_party/trg-launcher/CMakeLists.txt" ] || fail "run: git submodule update --init third_party/trg-launcher"
 bash "$ROOT/tools/check-guest-code.sh" "$ROOT" || fail "generated/default is not current (run tools/codegen.ps1 on Windows first)"
 bash "$ROOT/tools/check-guest-code.sh" "$ROOT" tu6 ||
   fail "generated/tu6 is not current (run tools/codegen-tu6.ps1 on Windows first)"
@@ -94,7 +93,7 @@ mkdir -p "$WORK/third_party" "$WORK/tools"
 for f in CMakeLists.txt CMakePresets.json crackdown_manifest.toml LICENSE tools/build-patched-rexruntime.sh; do
   rsync -a "$ROOT/$f" "$WORK/$f"
 done
-for d in assets cmake config src tests generated packaging patches third_party/trg-launcher tools/dump_image; do
+for d in cmake config src tests generated packaging patches third_party/trg tools/dump_image; do
   mkdir -p "$WORK/$d"
   rsync -a --delete --exclude .git "$ROOT/$d/" "$WORK/$d/"
 done
@@ -127,7 +126,7 @@ echo "== Build ($PRESET)"
 BIN="$WORK/out/build/$PRESET"
 [ "$CLEAN" = 1 ] && rm -rf "$BIN"
 (cd "$WORK" && cmake --preset "$PRESET" >/dev/null && cmake --build --preset "$PRESET")
-for f in crackdown librexruntime.so librexgpu-xenos.so crackdown.toml assets/launcher/header-art.png; do
+for f in crackdown librexruntime.so librexgpu-xenos.so crackdown.toml; do
   [ -f "$BIN/$f" ] || fail "build output is missing $f"
 done
 bash "$PATCHED" --check "$SDK" --staged "$BIN" || fail "the build folder does not hold the patched ReXGlue libraries"
@@ -141,8 +140,6 @@ cp "$BIN/crackdown" "$BIN/librexruntime.so" "$BIN/librexgpu-xenos.so" "$BIN/crac
   "$APPDIR/usr/bin/"
 mkdir -p "$APPDIR/usr/bin/glyphs"
 cp "$BIN/glyphs/button_glyphs.dds" "$BIN/glyphs/button_glyphs.toml" "$APPDIR/usr/bin/glyphs/"
-mkdir -p "$APPDIR/usr/bin/assets/launcher"
-cp "$BIN/assets/launcher/header-art.png" "$APPDIR/usr/bin/assets/launcher/"
 # Debug sections carry the build machine's folders.
 strip --strip-unneeded "$APPDIR/usr/bin/crackdown"
 # ReXGlue needs GLIBCXX_3.4.32 (GCC 13); AppRun uses this copy only on systems without it.
@@ -175,7 +172,7 @@ cp "$ICONS/app-icon-256.png" "$APPDIR/crackdown.png"
 cp "$ICONS/app-icon-256.png" "$APPDIR/.DirIcon"
 chmod 755 "$APPDIR/AppRun" "$APPDIR/usr/bin/crackdown"
 chmod 644 "$APPDIR/"*.desktop "$APPDIR/"*.png "$APPDIR/.DirIcon" "$APPDIR/usr/bin/"*.so \
-  "$APPDIR/usr/bin/crackdown.toml" "$APPDIR/usr/bin/glyphs/"* "$APPDIR/usr/bin/assets/launcher/header-art.png" \
+  "$APPDIR/usr/bin/crackdown.toml" "$APPDIR/usr/bin/glyphs/"* \
   "$APPDIR/usr/lib/"* "$DOC/"*
 find "$THEME" -type f -exec chmod 644 {} +
 bash "$PATCHED" --check "$SDK" --staged "$APPDIR/usr/bin" || fail "the AppDir does not hold the patched ReXGlue libraries"
@@ -208,7 +205,6 @@ EXPECTED=".DirIcon
 AppRun
 crackdown.png
 $APP_ID.desktop
-usr/bin/assets/launcher/header-art.png
 usr/bin/crackdown
 usr/bin/crackdown.toml
 usr/bin/glyphs/button_glyphs.dds

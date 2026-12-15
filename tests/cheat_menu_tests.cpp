@@ -30,7 +30,7 @@ void TestMenuEntriesFollowTheSpecifiedLayout() {
   CHECK(kMenuEntries[0].heading && !kMenuEntries[1].heading);
   CHECK(std::strcmp(kMenuTitle, "CHEATS") == 0);
   CHECK(std::strcmp(kMenuCloseHint, "F10 Close") == 0);
-  CHECK(std::strcmp(kMenuNote, "Not saved to the launcher") == 0);
+  CHECK(std::strcmp(kMenuNote, "Not saved") == 0);
 }
 
 void TestCheatRowsKeepTheOrderOfTheCheatTable() {

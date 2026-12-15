@@ -45,7 +45,6 @@
 #include "physics_telemetry.h"
 #include "internal_render_scale.h"
 #include "language_setting.h"
-#include "launcher.h"
 #include "log_filter.h"
 #include "log_path.h"
 #include "main_menu_quit.h"
@@ -56,6 +55,7 @@
 #include "settings.h"
 #include "skip_intro.h"
 #include "startup_selection.h"
+#include "ui_fonts.h"
 #include "user_data.h"
 #include "window_host.h"
 
@@ -132,7 +132,7 @@ class CrackdownApp : public rex::ReXApp {
       return true;
     }
     REXLOG_WARN("Graphics unavailable; showing the graphics error");
-    crackdown::RunLauncherWithoutGraphics(DescribeGameFiles());
+    crackdown::ShowGraphicsError(DescribeGameFiles());
     return false;
   }
 
@@ -159,85 +159,36 @@ class CrackdownApp : public rex::ReXApp {
   }
 
   void OnConfigureFonts(ImFontAtlas* atlas) override {
-    crackdown::LoadLauncherFonts(atlas, window() ? float(window()->GetDpi()) / float(window()->GetMediumDpi()) : 1.0f);
+    crackdown::LoadUiFonts(atlas, window() ? float(window()->GetDpi()) / float(window()->GetMediumDpi()) : 1.0f);
   }
 
   void OnDpiScaleChanged(float scale) override {
-    crackdown::UpdateLauncherFonts(imgui_drawer(), immediate_drawer(), scale);
+    crackdown::UpdateUiFonts(imgui_drawer(), immediate_drawer(), scale);
   }
 
   void OnPreSetup(rex::RuntimeConfig&) override {
     game_settings_.Capture(crackdown::PlayerSettingsPath(user_data_root()), shipped_config_);
-    show_launcher_ = crackdown::ShouldShowLauncher(game_data_root(), !crackdown::content::UnsafeContent(startup_.content));
-    if (show_launcher_) {
-      crackdown::PrepareLauncherWindow();
-    }
-    game_settings_.MarkWindowCreated();
+    RefuseUnplayableStart();
     crackdown::FitWindowToDisplay();
   }
 
   std::optional<rex::PathConfig> OnFinalizePaths(const rex::PathConfig& defaults,
-                                                 std::function<void(rex::PathConfig)> resume) override {
+                                                 std::function<void(rex::PathConfig)> /*resume*/) override {
     if (window()) {
       window()->SetTitle(any360::sys::WindowTitle(kWindowTitle));
     }
     crackdown::ApplyWindowIcon();
     game_settings_.CaptureLateRegistered();
-    if (!show_launcher_ && crackdown::ShiftHeldAfterWindowOpened()) {
-      show_launcher_ = true;
-    }
-    if (!show_launcher_) {
-      crackdown::ApplyAspectRatio();
-      crackdown::ApplyInternalRenderPath();
-      crackdown::ApplyMultisampling();
-      crackdown::ApplyVulkanDepth();
-      return defaults;
-    }
-    if (!imgui_drawer()) {
-      game_settings_.Apply();
-      return defaults;
-    }
-    if (crackdown::CheckGameFiles(game_data_root()).state == crackdown::GameFiles::kReady) {
-      show_launcher_after_runtime_ = true;
-      crackdown::ApplyAspectRatio();
-      crackdown::ApplyInternalRenderPath();
-      crackdown::ApplyMultisampling();
-      crackdown::ApplyVulkanDepth();
-      return defaults;
-    }
-    REXLOG_INFO("Launcher shown");
-    launcher_open_ = true;
-    crackdown::ShowLauncher(imgui_drawer(),
-                            {defaults.game_data_root, defaults.user_data_root,
-                             crackdown::PlayerSettingsPath(defaults.user_data_root), LogsDir(defaults.user_data_root),
-                             startup_.user_data.outcome, SaveSwitchError()},
-                            game_settings_, {nullptr, immediate_drawer(), nullptr},
-                            MakeLauncherCallbacks([resume, defaults] { resume(defaults); }));
-    return std::nullopt;
-  }
-
-  // With game files installed, the launcher opens after the runtime to read its achievement manager.
-  void LaunchModule() override {
-    if (!show_launcher_after_runtime_) {
-      ReXApp::LaunchModule();
-      return;
-    }
-    show_launcher_after_runtime_ = false;
-    REXLOG_INFO("Launcher shown after the runtime");
-    launcher_open_ = true;
-    SetCursorOverlayOpen(true);
-    crackdown::LauncherCallbacks callbacks = MakeLauncherCallbacks([this] { ReXApp::LaunchModule(); });
-    // Settings the runtime reads at startup take effect only in a new process.
-    callbacks.window_changed = [this] { return game_settings_.WindowChanged() || game_settings_.RuntimeChanged(); };
-    crackdown::ShowLauncher(imgui_drawer(),
-                            {game_data_root(), user_data_root(), crackdown::PlayerSettingsPath(user_data_root()),
-                             LogsDir(user_data_root()), startup_.user_data.outcome, SaveSwitchError()},
-                            game_settings_, {runtime(), immediate_drawer(), &achievements()}, std::move(callbacks));
+    crackdown::ApplyAspectRatio();
+    crackdown::ApplyInternalRenderPath();
+    crackdown::ApplyMultisampling();
+    crackdown::ApplyVulkanDepth();
+    return defaults;
   }
 
   // F7 toggles the overlay owned here; ReXApp's own list has no B, X or controller handling.
   std::unique_ptr<rex::ui::ImGuiDialog> CreateAchievementsOverlay() override {
-    if (launcher_open_ || cheat_menu_) {
+    if (cheat_menu_) {
       return nullptr;
     }
     if (achievements_) {
@@ -286,7 +237,7 @@ class CrackdownApp : public rex::ReXApp {
             return drawer && drawer->GetIO().WantCaptureMouse;
           },
           [this] { ToggleWindowMode(); });
-      SetCursorOverlayOpen(launcher_open_);
+      SetCursorOverlayOpen(false);
       crackdown::AttachFrameRate(window(), app_context());
       crackdown::CheckWindowDisplay(window()->GetNativeWindowHandle(), REXCVAR_GET(monitor));
       crackdown::StartHangWatchdog(window()->GetNativeWindowHandle(), LogsDir(user_data_root()));
@@ -297,7 +248,6 @@ class CrackdownApp : public rex::ReXApp {
       crackdown::orb_map::CreateOverlay(imgui_drawer());
       CreateCursorSync(imgui_drawer());
     }
-    game_settings_.MarkRuntimeBuilt();
     crackdown::SetAchievementsCloseRequest(
         [this] { app_context().CallInUIThreadDeferred([this] { CloseAchievements(); }); });
     crackdown::main_menu_quit::SetQuitHandler([this] { RequestHardExitFromUIThread(); });
@@ -309,8 +259,6 @@ class CrackdownApp : public rex::ReXApp {
       telemetry_key_ = std::make_unique<crackdown::TelemetryKey>(window());
     }
   }
-
-  void OnFileDrop(rex::ui::FileDropEvent& e) override { crackdown::LauncherFileDropped(e.filename()); }
 
   void OnShutdown() override {
     CloseAchievements();
@@ -373,43 +321,6 @@ class CrackdownApp : public rex::ReXApp {
     }
   }
 
-  crackdown::LauncherCallbacks MakeLauncherCallbacks(std::function<void()> start) {
-    crackdown::LauncherCallbacks callbacks;
-    callbacks.play = [this, start] {
-      launcher_open_ = false;
-      SetCursorOverlayOpen(false);
-      app_context().CallInUIThreadDeferred([this, start] {
-        game_settings_.Apply();
-        crackdown::ApplyDetailedLogging();
-        game_settings_.ApplyDisplayMode();
-        start();
-      });
-    };
-    callbacks.window_changed = [this] { return game_settings_.WindowChanged(); };
-    callbacks.restart = [this] {
-      if (!crackdown::RelaunchSelf(L"--crackdown_skip_launcher=true")) {
-        return false;
-      }
-      // Hard exit, as when the window closes: a graceful quit tears the process down under the threads already running
-      // (the title's, the GPU's) and ends in abort().
-      RequestHardExitFromUIThread();
-      return true;
-    };
-    callbacks.quit = [this] {
-      launcher_open_ = false;
-      SetCursorOverlayOpen(false);
-      RequestHardExitFromUIThread();
-    };
-    callbacks.window_handle = [this] { return window() ? window()->GetNativeWindowHandle() : nullptr; };
-    callbacks.window_fullscreen = [this] { return window() && window()->IsFullscreen(); };
-    callbacks.set_window_fullscreen = [this](bool fullscreen) {
-      if (window()) {
-        window()->SetFullscreen(fullscreen);
-      }
-    };
-    return callbacks;
-  }
-
   void OpenAchievements() {
     if (achievements_ || cheat_menu_ || !runtime() || !runtime()->kernel_state() || !imgui_drawer() ||
         !immediate_drawer()) {
@@ -443,7 +354,7 @@ class CrackdownApp : public rex::ReXApp {
   }
 
   void OpenCheatMenu() {
-    if (launcher_open_ || achievements_ || !runtime() || !imgui_drawer()) {
+    if (achievements_ || !runtime() || !imgui_drawer()) {
       return;
     }
     crackdown::cheats::SetMenuInputOpen(true);
@@ -467,6 +378,27 @@ class CrackdownApp : public rex::ReXApp {
     const std::filesystem::path port_folder = crackdown::PortFolder();
     return crackdown::LogsFolder(port_folder, user_data_root, crackdown::ActiveLogFile(),
                                  port_folder != rex::filesystem::GetExecutableFolder());
+  }
+
+  // Game files are installed by Any360Launcher (or copied into the game folder by hand), DLC and the Title Update into
+  // the user data folder. Without usable files the game cannot start, so the player is told why and the process ends.
+  void RefuseUnplayableStart() const {
+    const crackdown::GameFiles files = crackdown::CheckGameFiles(game_data_root());
+    if (files.state != crackdown::GameFiles::kReady) {
+      REXLOG_ERROR("Game files in {}: {}", crackdown::Utf8(game_data_root()), files.detail);
+      crackdown::ShowFatalMessage("Crackdown's game files are not ready in " + crackdown::Utf8(game_data_root()) + " (" +
+                                  DescribeGameFiles().game_files_status + "). Activate the game with your disc in "
+                                  "Any360Launcher, or copy the extracted disc files into that folder.");
+      std::_Exit(1);
+    }
+    if (crackdown::content::UnsafeContent(startup_.content)) {
+      const std::string why = startup_.content.save_switch_failed
+                                  ? SaveSwitchError()
+                                  : std::string("the Free-For-All Pack needs Title Update 6, which is not usable here");
+      REXLOG_ERROR("Installed content cannot be used: {}", why);
+      crackdown::ShowFatalMessage("The installed content cannot be used with this build: " + why + ".");
+      std::_Exit(1);
+    }
   }
 
   crackdown::GraphicsFallbackInfo DescribeGameFiles() const {
@@ -541,7 +473,4 @@ class CrackdownApp : public rex::ReXApp {
   std::unique_ptr<crackdown::CheatMenuOverlay> cheat_menu_;
   std::unique_ptr<crackdown::CheatMenuKey> cheat_menu_key_;
   std::unique_ptr<crackdown::TelemetryKey> telemetry_key_;
-  bool show_launcher_ = false;
-  bool show_launcher_after_runtime_ = false;
-  bool launcher_open_ = false;
 };

@@ -110,11 +110,11 @@ void TestAppRunKeepsOneEntryPoint() {
 void TestWindowsPackageCarriesOneExecutable() {
   std::printf("the Windows package holds crackdown.exe, refuses crackdown_tu6.exe, and refuses update and DLC data\n");
   const std::string script = Read("tools/package-release.ps1");
-  CHECK(Has(script, "$RequiredRootFiles = @('crackdown.exe', 'trg-updater.exe'"));
+  CHECK(Has(script, "$RequiredRootFiles = @('crackdown.exe', 'rexruntime.dll'"));
   CHECK(Has(script, "$ForbiddenNames = @('crackdown_tu6.exe', 'save-versions',"));
   CHECK(Has(script, "'.switch-*')"));
   CHECK(Has(Read("tools/test-release-check.ps1"), "'save snapshots'"));
-  CHECK(Has(script, "foreach ($leaf in @('crackdown.exe', 'trg-updater.exe', 'rexruntime.dll'"));
+  CHECK(Has(script, "foreach ($leaf in @('crackdown.exe', 'rexruntime.dll'"));
   CHECK(!Has(script, "Copy-Item (Join-Path $ReleaseBuild 'crackdown_tu6.exe')"));
   CHECK(Has(Read("tools/test-release-check.ps1"), "'second executable' = 'crackdown_tu6.exe'"));
   CHECK(Has(Read("tools/build.ps1"), "foreach ($name in @('crackdown.exe', 'crackdown.toml')"));
@@ -178,27 +178,11 @@ void TestPersistentContentIsOutsideTheProgramFolder() {
   CHECK(!Has(app, "game_data_root = crackdown::TitleUpdateFolder"));
 }
 
-void TestRelaunchStillStartsTheAppImage() {
-  std::printf("a relaunch from an AppImage still starts the AppImage file\n");
-  const std::string relaunch = Read("src/relaunch_command.h");
-  CHECK(Has(relaunch, "appimage && *appimage ? std::string(appimage) : std::string(self_executable)"));
+void TestGuestSwitchStartsNoOtherProgram() {
+  std::printf("a guest switch takes effect at the next start of this same program\n");
   const std::string platform = Read("src/platform.cpp");
-  CHECK(Has(platform, "MakeRelaunchCommand(std::move(args), std::getenv(\"APPIMAGE\"), self, extra)"));
-  CHECK(Has(platform, "posix_spawn(&pid, command->executable.c_str(), nullptr, nullptr, argv.data(), environ)"));
-}
-
-void TestGuestSwitchRelaunchesTheSameProgram() {
-  std::printf("a guest switch after installing or removing the update relaunches this same program\n");
-  const std::string platform = Read("src/platform.cpp");
-  CHECK(Has(platform, "GetModuleFileNameW(nullptr, exe, MAX_PATH)"));
-  CHECK(Has(platform, "CreateProcessW(exe, command_line.data()"));
   CHECK(!Has(platform, "crackdown_tu6"));
   CHECK(!Has(platform, "SwitchGuestBuild") && !Has(platform, "GuestExecutable"));
-  const std::string launcher = Read("src/launcher.cpp");
-  CHECK(Has(launcher, "bool BuildChanged() const { return content::SelectGuestBuild(content_->State()) != RunningBuild(); }"));
-  CHECK(Has(launcher, "(cb_.window_changed && cb_.window_changed()) || BuildChanged()"));
-  CHECK(Has(launcher, "if (cb_.restart && cb_.restart())"));
-  CHECK(Has(Read("src/crackdown_app.h"), "crackdown::RelaunchSelf(L\"--crackdown_skip_launcher=true\")"));
   CHECK(!Has(Read("src/crackdown_app.h"), "crackdown_tu6"));
 }
 
@@ -223,8 +207,7 @@ int main() {
   TestWindowsPackageCarriesOneExecutable();
   TestBothGuestsLinkIntoOneExecutable();
   TestPersistentContentIsOutsideTheProgramFolder();
-  TestRelaunchStillStartsTheAppImage();
-  TestGuestSwitchRelaunchesTheSameProgram();
+  TestGuestSwitchStartsNoOtherProgram();
   TestGuestNamesKeepTheirCase();
   return check::Finish("packaging_tests");
 }

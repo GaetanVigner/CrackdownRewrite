@@ -1,14 +1,14 @@
 # Linux and Steam Deck
 
-The Linux build is a native x86_64 program, not a Windows build under Proton or Wine. It uses the same code and the same
-launcher as the Windows build: ReXGlue SDK 0.10.0's Linux runtime and the Xenos GPU plugin's Vulkan backend, both built
+The Linux build is a native x86_64 program, not a Windows build under Proton or Wine. It uses the same code as the
+Windows build: ReXGlue SDK 0.10.0's Linux runtime and the Xenos GPU plugin's Vulkan backend, both built
 with the project's patches. It ships as one AppImage, which is also the Steam Deck build.
 
 **Experimental.** The AppImage is built and checked by the project's scripts and the automated tests pass on Linux, but
 this release has not yet been fully validated on real Linux PCs or Steam Deck hardware. Reports are welcome.
 
-Every setting of the launcher works on Linux, apart from **Graphics card**: that list selects a Direct3D 12 adapter, so it
-exists on Windows only. On Linux the runtime prefers the dedicated GPU, and the usual selection variables (`DRI_PRIME`,
+Every setting works on Linux, apart from **Graphics card** (`crackdown_graphics_adapter`): it selects a Direct3D 12
+adapter, so it exists on Windows only. On Linux the runtime prefers the dedicated GPU, and the usual selection variables (`DRI_PRIME`,
 `MESA_VK_DEVICE_SELECT`, `VK_LOADER_DEVICE_SELECT`, `__NV_PRIME_RENDER_OFFLOAD`) take precedence when they are set.
 
 ## Requirements
@@ -16,7 +16,6 @@ exists on Windows only. On Linux the runtime prefers the dedicated GPU, and the 
 - 64-bit x86 Linux with glibc 2.31 or newer, such as Ubuntu 20.04 or later (`ldd --version` shows it)
 - A Vulkan driver (Mesa RADV on a Steam Deck and most AMD and Intel PCs)
 - An X11 or Wayland desktop (the runtime loads `libX11`, `libX11-xcb`, `libxcb` and `libwayland-client`)
-- `zenity` or `kdialog` for the launcher's file picker, and `xdg-open` for its folder buttons
 - Your own Crackdown disc image or its extracted files (see the README for the exact version)
 
 The AppImage carries the C++ runtime of its build machine (GCC 13 or newer). It is used only when the system's own copy
@@ -27,29 +26,24 @@ is older than GCC 13.
 1. Download **CrackdownRecompiled-v…-x86_64.AppImage** and put it in a folder you can write to.
 2. Make it executable: right-click it > **Properties** > **Permissions** > **Is executable**, or
    `chmod +x CrackdownRecompiled-v*-x86_64.AppImage`.
-3. Run it. The launcher opens.
-4. On the **Play** page click **Install from disc image...** and pick your Crackdown `.iso` (or **Install from folder...**
-   for extracted files). The game files, about 6 GB, are copied into a `game` folder next to the AppImage.
-5. Press **PLAY**.
+3. Put the game files, about 6 GB, in a `game` folder next to the AppImage: activate the game with your disc in
+   Any360Launcher, or copy the extracted disc files there yourself.
+4. Run the AppImage, or start it from Any360Launcher. Without usable game files it says what is missing and exits.
 
 ### Steam Deck
 
 This is the intended flow. It has not been tried on a Steam Deck itself.
 
-1. In **Desktop Mode**, do steps 1 to 5 above. Copy your disc image to the Deck first (USB stick, SD card or network).
+1. In **Desktop Mode**, do steps 1 to 3 above. Copy your disc image to the Deck first (USB stick, SD card or network).
 2. In Steam: **Games** > **Add a Non-Steam Game to My Library**, and pick the AppImage.
 3. Return to **Game Mode** and start it from your library.
-
-Use the touchscreen or the trackpads in the launcher. A controller's **Start** button presses Play, and the D-pad, left
-stick, A and B move through the launcher.
 
 ### If the AppImage does not start
 
 An AppImage mounts itself with FUSE before any of its own code runs. Where that mount is not possible, for example when
 Steam starts a non-Steam AppImage in an environment without a working FUSE helper, the AppImage unpacks itself into a
 private folder under `/tmp` (about 70 MB), runs the game from there with the same arguments, returns the game's exit
-status and removes the folder afterwards. Nothing has to be set in Steam. A restart of the game from the launcher starts
-the original AppImage again and goes through the same steps. Where FUSE works, the AppImage is mounted and nothing is
+status and removes the folder afterwards. Nothing has to be set in Steam. Where FUSE works, the AppImage is mounted and nothing is
 unpacked. Only a failed mount triggers this: a damaged AppImage is still reported as damaged. `game`, `logs` and
 `user_data` stay next to the AppImage in both cases.
 
@@ -64,7 +58,7 @@ APPIMAGE_EXTRACT_AND_RUN=1 %command%
 
 ### If Vulkan is unavailable
 
-When the Vulkan graphics system cannot start, the program opens a small launcher window drawn without the GPU. It shows
+When the Vulkan graphics system cannot start, the program opens a small window drawn without the GPU. It shows
 the game files and graphics status; **Play** explains that a working Vulkan driver is needed and points at the `logs`
 folder next to the AppImage, and **Quit** closes it. It does not need zenity or any other helper.
 
@@ -88,8 +82,6 @@ A build run outside an AppImage keeps `game`, `logs` and `user_data` next to the
 ## Known limits
 
 - Little testing on real hardware: rendering, audio, controllers and performance are largely unconfirmed on Linux.
-- Holding **Shift** to bring the launcher back works only if the window gets keyboard focus while Shift is still held,
-  because SDL cannot read the keyboard before the window has focus. Keep Shift held until the launcher appears.
 - The VSync setting maps to Vulkan's present mode: **Off** allows immediate presentation (tearing), **On** uses mailbox or
   FIFO.
 - On a Wayland desktop with display scaling above 100%, window sizes can come out larger than chosen. ReXGlue sizes its
@@ -99,7 +91,7 @@ A build run outside an AppImage keeps `game`, `logs` and `user_data` next to the
 
 ## Building the AppImage
 
-Run on Linux or WSL, from a clone with the TRG launcher submodule, after `tools/codegen.ps1` has generated
+Run on Linux or WSL, from a clone, after `tools/codegen.ps1` has generated
 `generated/default` on Windows and with your own `game/assets/Default.xex` in place (it is only read to check that the
 generated code is current):
 

@@ -93,7 +93,7 @@ inline constexpr bool RemovalSwitchesSaves(const ContentState& state) {
   return state.save == SaveCompatibility::kRequiresTitleUpdate6;
 }
 
-// Content the selected build cannot use safely: Play must be refused and the launcher shown.
+// Content the selected build cannot use safely: the game must not start.
 inline constexpr bool UnsafeContent(const ContentState& state) {
   return (state.free_for_all_installed && !state.title_update_usable) || state.save_switch_failed;
 }

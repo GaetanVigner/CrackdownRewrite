@@ -12,7 +12,7 @@ inline constexpr int kInternalRenderScaleNative = 100;
 inline constexpr int kInternalRenderScalePerformance = 75;
 inline constexpr int kInternalRenderScaleLowEnd = 50;
 
-// The launcher's Internal render resolution (internal_render_scale), in percent of the render resolution. Anything
+// The Internal render resolution setting (internal_render_scale), in percent of the render resolution. Anything
 // but the two reduced choices draws at 100%.
 inline int NormalizeInternalRenderScale(int percent) {
   return percent == kInternalRenderScalePerformance || percent == kInternalRenderScaleLowEnd
