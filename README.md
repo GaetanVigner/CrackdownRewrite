@@ -1,9 +1,14 @@
+<!-- title_readme:header begin 6cf24cd5 -->
 # Crackdown (Xbox 360) — native PC recompilation (static recomp) on Any360
 
 **Crackdown on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [saulob's PC port](https://github.com/saulob/crackdown-xbox360-recompiled) (launcher, offline achievements, 4K and ultrawide, keyboard and mouse).
 
+<!-- title_readme:header end -->
+<!-- title_readme:badges begin 45d7fd23 -->
 [![Latest release](https://img.shields.io/github/v/release/GaetanVigner/CrackdownRewrite?label=release)](https://github.com/GaetanVigner/CrackdownRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.810-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
 
+<!-- title_readme:badges end -->
+<!-- title_readme:screenshots begin e5c328c5 -->
 ## Screenshots
 
 <p align="center">
@@ -13,6 +18,8 @@
 
 Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
 
+<!-- title_readme:screenshots end -->
+<!-- title_readme:play begin 8e7d7641 -->
 ## Play it
 
 1. Download the latest release: [https://github.com/GaetanVigner/CrackdownRewrite/releases/latest](https://github.com/GaetanVigner/CrackdownRewrite/releases/latest) (Windows x64; no game data in it).
@@ -21,6 +28,8 @@ Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
 
 **No game data and no game binaries are here.** Bring your own Crackdown disc.
 
+<!-- title_readme:play end -->
+<!-- title_readme:benchmark begin b1ed24a1 -->
 ## Benchmark
 
 Frame rate uncapped, the same route every launch (title screen to Pacific City by a scripted input replay (--any360_input_script=12:start,16:a,...,50:a), 130 s a launch, 10 s periods: the first dropped as warm-up, the one with the lowest 1% low reported apart as the dip; gameplay only (the city), no menu in the counted periods); Ryzen 7 7800X3D (16 logical processors), RTX 5070 Ti, Windows 11. Each column is one Any360 version, newest on the right; older columns are kept as measured. The lows are the frame rates of the 90th and 99th percentile frame times: the stutter an average hides.
@@ -39,8 +48,11 @@ Frame rate uncapped, the same route every launch (title screen to Pacific City b
 - Any360 none: ReXGlue only: the same build on ReXGlue's own kernel and Xenos GPU on D3D12, for comparison; memory grows through a run (2.4 to 3.4 GB). Minimized, uncapped.
 - Any360 pre-0.1.568: any360::sys (8 groups) + any360::gfx Vulkan + XDK natives; memory flat. Minimized, uncapped.
 
+<!-- title_readme:benchmark end -->
+<!-- title_readme:progress begin 0d460403 -->
 ## Progress
 
+<!-- title_readme:progress end -->
 <!-- progress:begin -->
 [![Crackdown: rewrite progress](docs/progress/progress.svg)](docs/progress/PROGRESS.md)
 
@@ -54,6 +66,7 @@ Frame rate uncapped, the same route every launch (title screen to Pacific City b
 Updated 2026-12-14, built and tested with Any360 0.1.810 (08b8b750). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
+<!-- title_readme:stages begin e3f36ef7 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
@@ -66,6 +79,8 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).
 
+<!-- title_readme:stages end -->
+<!-- title_readme:built-on begin c2f0dd33 -->
 ## Built on
 
 - **[Any360](https://github.com/GaetanVigner/Any360)**, the runtime: a system layer, a Vulkan renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next.
@@ -86,6 +101,8 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
+<!-- title_readme:built-on end -->
+<!-- title_readme:running begin 82a20b70 -->
 ## Running it
 
 Both bindings are opt-in until they become the default:
@@ -98,16 +115,22 @@ crackdown.exe --any360_gpu=true --any360_sys_groups=stateless,files,objects,thre
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 
+<!-- title_readme:running end -->
+<!-- title_readme:building begin 6f4c880c -->
 ## Building it yourself
 
 Windows, Visual Studio 2022 with the C++ and Clang tools: `tools\build.ps1` builds `build\crackdown.exe`, as upstream's port does ([docs/LEGACY_README.md](docs/LEGACY_README.md) has upstream's page: installing, the launcher, hotkeys, features, known issues). The build needs an [Any360](https://github.com/GaetanVigner/Any360) checkout next to this repository (`../any360`, or `-DCRACKDOWN_ANY360_DIR=<path>`).
 
+<!-- title_readme:building end -->
+<!-- title_readme:fork begin 860b5400 -->
 ## This fork
 
 Besides Any360 under the game, this repository works on **a renderer that knows the game**: once the game's draws reach a renderer that understands them as passes and objects instead of Xbox 360 command packets, the same draw records feed FSR upscaling (motion vectors need per-object draw identity) and, later and optionally, ray-traced lighting. On the Steam Deck's four cores the emulation of the console's GPU, not the GPU itself, is the limit.
 
 [![Native renderer progress](docs/progress/renderer/progress.svg)](docs/progress/renderer/PROGRESS.md)
 
+<!-- title_readme:fork end -->
+<!-- title_readme:credits begin 04225f62 -->
 ## Credits
 
 - Crackdown by Realtime Worlds, published by Microsoft Game Studios (2007).
@@ -116,12 +139,16 @@ Besides Any360 under the game, this repository works on **a renderer that knows 
 - [TRG Launcher](https://github.com/TekRantGaming/trg-launcher), the launcher interface (MIT).
 - [Any360](https://github.com/GaetanVigner/Any360) for the system layer, the renderer and the native library functions.
 
+<!-- title_readme:credits end -->
+<!-- title_readme:legal begin af7aa87a -->
 ## Legal and licence
 
 An unofficial fan project, not affiliated with or endorsed by Microsoft or Realtime Worlds; it contains none of their files, and Crackdown and its assets are not covered by this project's licence.
 
-Original code in this project is under the GNU General Public License v2.0 only ([LICENSE](LICENSE)). Third-party components keep their licences: [packaging/licenses/ReXGlue-LICENSE.txt](packaging/licenses/ReXGlue-LICENSE.txt), [packaging/licenses/THIRD-PARTY-LICENSES.txt](packaging/licenses/THIRD-PARTY-LICENSES.txt).
+License: [GNU General Public License v2.0 only](LICENSE) for the original code in this project. Third-party components keep their licences: [packaging/licenses/ReXGlue-LICENSE.txt](packaging/licenses/ReXGlue-LICENSE.txt), [packaging/licenses/THIRD-PARTY-LICENSES.txt](packaging/licenses/THIRD-PARTY-LICENSES.txt).
 
 No game data, no game binaries and no keys are in this repository or its releases: you need your own copy of the game.
 
 AI tools (Claude Code) are used for code analysis, development, testing and documentation of this rewrite; changes are directed and tested by the maintainer.
+
+<!-- title_readme:legal end -->
