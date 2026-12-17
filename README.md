@@ -1,3 +1,7 @@
+<!-- title_readme:icon begin 1d5374f9 -->
+<img src="docs/icon.png" alt="Crackdown icon" width="128" height="128" align="right"/>
+
+<!-- title_readme:icon end -->
 <!-- title_readme:header begin 6cf24cd5 -->
 # Crackdown (Xbox 360) — native PC recompilation (static recomp) on Any360
 
