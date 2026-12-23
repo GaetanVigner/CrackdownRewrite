@@ -272,8 +272,6 @@ CRACKDOWN_BIND_ANY360(826AD108, D3dState<d3d_state::TextureLevelBytes>)
 // otherwise their own code runs. ceil (82AB5FD0) and _add_exp (82AC4470) stay on decomp/ (bound below).
 static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AB5EA8{0x82BA44C8, false, 3, -1, -1, -1, 10u, 0u, 23};
 CRACKDOWN_BIND_ANY360_WITH(82AB5EA8, CrtParseNative, &kParse_82AB5EA8)
-static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AB5EB8{0x82BA44C8, true, 3, -1, -1, -1, 10u, 0u, 24};
-CRACKDOWN_BIND_ANY360_WITH(82AB5EB8, CrtParseNative, &kParse_82AB5EB8)
 CRACKDOWN_BIND_ANY360(82AB5EC8, CrtFloorNative)  // floor
 CRACKDOWN_BIND_ANY360(82AB61F0, CrtMemcpySNative)  // memcpy_s
 CRACKDOWN_BIND_ANY360(82AB62C8, CrtMemmoveSNative)  // memmove_s
@@ -300,13 +298,7 @@ static const ::any360::xdk::CrtCtypeBuild kCtype_82ABF518{0x82BA43E8, 0x107};
 CRACKDOWN_BIND_ANY360_WITH(82ABF518, CrtCtypeNative, &kCtype_82ABF518)
 CRACKDOWN_BIND_ANY360(82AC2BB0, CrtUint64ToDoubleNative)  // uint64_to_double
 CRACKDOWN_BIND_ANY360(82AC3D40, CrtStrlenWordsNative)  // strlen_words
-static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AC4618{0x82BA44C8, true, 4, 5, 6, 7, 0u, 0u, 24};
-CRACKDOWN_BIND_ANY360_WITH(82AC4618, CrtParseNative, &kParse_82AC4618)
-static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AC48F0{0x82BA44C8, true, 3, 4, 5, -1, 0u, 0u, 24};
-CRACKDOWN_BIND_ANY360_WITH(82AC48F0, CrtParseNative, &kParse_82AC48F0)
-// The D3D runtime's append to a recording buffer and RingAlloc (the command buffer's reservation; it declines where the
-// runtime makes room first).
-CRACKDOWN_BIND_ANY360(826B3F30, D3dBufferAppend)
+// RingAlloc: the command buffer's reservation (it declines where the runtime makes room first).
 CRACKDOWN_BIND_ANY360(826BA458, D3dState<d3d_state::Reserve>)
 // XAudio's mix (xdk::XAudioMix), the caller of the bound ramp 82A4B6A0: lock 0x82D2AF58, XMemSet sub_82742E80 steps by
 // the global 0x82B84FE8; vmaddfp fused (Any360's tools/xaudio_bindings.py crackdown).
