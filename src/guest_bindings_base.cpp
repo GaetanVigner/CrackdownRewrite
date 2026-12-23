@@ -304,11 +304,10 @@ static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AC4618{0x82BA4
 CRACKDOWN_BIND_ANY360_WITH(82AC4618, CrtParseNative, &kParse_82AC4618)
 static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AC48F0{0x82BA44C8, true, 3, 4, 5, -1, 0u, 0u, 24};
 CRACKDOWN_BIND_ANY360_WITH(82AC48F0, CrtParseNative, &kParse_82AC48F0)
-// The D3D runtime's append to a recording buffer, RingAlloc (the command buffer's reservation; it declines where the
-// runtime makes room first) and D3DVertexBuffer_Lock (with Any360's native draws).
+// The D3D runtime's append to a recording buffer and RingAlloc (the command buffer's reservation; it declines where the
+// runtime makes room first).
 CRACKDOWN_BIND_ANY360(826B3F30, D3dBufferAppend)
 CRACKDOWN_BIND_ANY360(826BA458, D3dState<d3d_state::Reserve>)
-CRACKDOWN_BIND_D3D(826ACE40, VertexBufferLockOrOriginal)
 // XAudio's mix (xdk::XAudioMix), the caller of the bound ramp 82A4B6A0: lock 0x82D2AF58, XMemSet sub_82742E80 steps by
 // the global 0x82B84FE8; vmaddfp fused (Any360's tools/xaudio_bindings.py crackdown).
 CRACKDOWN_BIND_ANY360_WITH(82A4B7C8, XAudioMix, 0x82D2AF58, 0x82B84FE8, ::any360::xdk::VectorMultiplyAdd::kFused)
