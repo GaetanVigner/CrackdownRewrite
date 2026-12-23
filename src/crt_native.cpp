@@ -112,9 +112,9 @@ void crackdown::hooks::CrtStricmp(PPCContext& ctx, uint8_t* base, GuestFunction 
 void crackdown::hooks::CrtStrstr(PPCContext& ctx, uint8_t* base, GuestFunction original) {
   any360::host::rexglue::xdk::CrtStrstr(ctx, base, original);
 }
-// The C runtime's helpers on a double's bits: _isnan, _get_exp, _set_exp. _finite (sub_82AB9C18), _sptype
-// (sub_82AC44A8) and _add_exp (sub_82AC4470, the copy in decomp/leaf_batch4.cpp) are not bound: no run of the game
-// has called them, the city route of 2026-11-27 included.
+// The C runtime's helpers on a double's bits: _isnan, _get_exp, _set_exp. _finite (sub_82AB9C18) and _sptype
+// (sub_82AC44A8) are not bound: no run of the game has called them. _add_exp (sub_82AC4470) runs the copy in
+// decomp/leaf_batch4.cpp.
 void crackdown::hooks::CrtIsnan(PPCContext& ctx, uint8_t* base, GuestFunction original) {
   any360::host::rexglue::xdk::CrtIsnan(ctx, base, original);
 }

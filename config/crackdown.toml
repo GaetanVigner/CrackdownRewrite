@@ -10,6 +10,9 @@ readback_resolve_max_bytes = 262144
 log_max_file_size_mb = 30
 log_max_files = 2
 
+# Any360's library natives whose in-game check is pending in other titles run as host routines.
+any360_xdk_unchecked = true
+
 # The guest video mode would otherwise follow the window size.
 video_mode_width = 1280
 video_mode_height = 720
