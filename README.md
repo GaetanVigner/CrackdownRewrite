@@ -8,7 +8,7 @@
 **Crackdown on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [saulob's PC port](https://github.com/saulob/crackdown-xbox360-recompiled) (offline achievements, 4K and ultrawide, keyboard and mouse).
 
 <!-- title_readme:header end -->
-<!-- title_readme:badges begin 45d7fd23 -->
+<!-- title_readme:badges begin 72f953bc -->
 [![Latest release](https://img.shields.io/github/v/release/GaetanVigner/CrackdownRewrite?label=release)](https://github.com/GaetanVigner/CrackdownRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.810-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/4296-crackdown/)
 
 <!-- title_readme:badges end -->
