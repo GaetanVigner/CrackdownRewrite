@@ -312,6 +312,29 @@ CRACKDOWN_BIND_D3D(826ACE40, VertexBufferLockOrOriginal)
 // XAudio's mix (xdk::XAudioMix), the caller of the bound ramp 82A4B6A0: lock 0x82D2AF58, XMemSet sub_82742E80 steps by
 // the global 0x82B84FE8; vmaddfp fused (Any360's tools/xaudio_bindings.py crackdown).
 CRACKDOWN_BIND_ANY360_WITH(82A4B7C8, XAudioMix, 0x82D2AF58, 0x82B84FE8, ::any360::xdk::VectorMultiplyAdd::kFused)
+// XAudio's I3DL2 process (xdk::XAudioI3dl2Process): under the mix's lock 0x82D2AF58, the bound reverb 82A4DCF0.
+REX_EXTERN(CRACKDOWN_GUEST_FUNC(82A4DCF0));
+CRACKDOWN_BIND_ANY360_WITH(82A4F410, XAudioI3dl2Process, 0x82D2AF58, &CRACKDOWN_GUEST_FUNC(82A4DCF0))
+// XAudio's XMA submit (xdk::XAudioXmaSubmit), no stack slots.
+CRACKDOWN_BIND_ANY360_WITH(82A52850, XAudioXmaSubmit, ::any360::xdk::XAudioXmaSubmitStack::kNone)
+// D3DDevice_CreateTexture (xdk::D3dCreateTexture), its build as Any360's tools/d3d_textures.py reads it: the
+// allocator, the scope's put and end, the header's call, the frame, the table and the return sites.
+REX_EXTERN(CRACKDOWN_GUEST_FUNC(823818E0));
+REX_EXTERN(CRACKDOWN_GUEST_FUNC(82380BC0));
+REX_EXTERN(CRACKDOWN_GUEST_FUNC(82380C78));
+REX_EXTERN(CRACKDOWN_GUEST_FUNC(826AE3C0));
+namespace {
+const ::any360::host::rexglue::xdk::D3dTextureBuild kD3dTextureBuild = {
+    &CRACKDOWN_GUEST_FUNC(823818E0), nullptr, &CRACKDOWN_GUEST_FUNC(82380BC0), &CRACKDOWN_GUEST_FUNC(82380C78),
+    &CRACKDOWN_GUEST_FUNC(826AE3C0),
+    0x826AEC58u, 304u, 0x820E9D88u, 144u,
+    0x826AEC94u, 0x826AED08u, 0x826AED40u, 0x826AECE8u,
+    {0x826AED20u, 0x826AED28u}, {0x826AED58u, 0x826AED60u},
+    0x00000000u, 0x00000000u, 0u};
+}  // namespace
+CRACKDOWN_BIND_ANY360_WITH(826AEC58, D3dCreateTexture, &kD3dTextureBuild)
+// IDirect3DQuery9::GetData (xdk::d3d_state::QueryGetData) with crackdown_d3d_query_get_data, its own code otherwise.
+CRACKDOWN_BIND(826C0D38, D3dQueryGetData)
 // The render and sampler state fields (any360::xdk::d3d_fields).
 CRACKDOWN_BIND_ANY360(826B0E90, D3dState<d3d_state::Field<any360::xdk::d3d_fields::kPrimitiveResetEnable>>)
 CRACKDOWN_BIND_ANY360(826AF8E8, D3dState<d3d_state::Field<any360::xdk::d3d_fields::kFillMode>>)
@@ -912,8 +935,8 @@ ANY360_D3D_CASE(apply_scissor, "ApplyScissor", CRACKDOWN_GUEST_ORIGINAL(826B1B60
 ANY360_D3D_CASE(viewport_floats, "SetViewport (floats)", CRACKDOWN_GUEST_ORIGINAL(826AF650), State<xs::ViewportFloats, cs::Viewports<1>>);
 ANY360_D3D_CASE(set_viewport, "SetViewport", CRACKDOWN_GUEST_ORIGINAL(826B1C60), State<xs::Viewport, cs::Viewports<2>>);
 ANY360_D3D_CASE(viewport_of_surface, "Viewport of a surface", CRACKDOWN_GUEST_ORIGINAL(826AF2D8), State<xs::ViewportOfSurface, cs::Viewports<3>>);
-REX_EXTERN(CRACKDOWN_GUEST_FUNC(826C0D38));  // GetData, not bound: its own code
-ANY360_D3D_CASE(query_get_data, "Query GetData", CRACKDOWN_GUEST_FUNC(826C0D38), State<xs::QueryGetData, cs::Queries>);
+ANY360_D3D_CASE(query_get_data, "Query GetData", CRACKDOWN_GUEST_ORIGINAL(826C0D38), State<xs::QueryGetData, cs::Queries>);
+ANY360_D3D_TEXTURE_CASE(create_texture, "D3D CreateTexture", CRACKDOWN_GUEST_ORIGINAL(826AEC58), kD3dTextureBuild);
 ANY360_D3D_CASE(resource_type, "D3DResource GetType", CRACKDOWN_GUEST_ORIGINAL(826ACDB0), State<xs::ResourceType, cs::ResourceTypes>);
 ANY360_D3D_CASE(format_block, "Format block", CRACKDOWN_GUEST_ORIGINAL(826ACFE8), State<xs::FormatBlock, cs::FormatBlocks>);
 ANY360_D3D_CASE(draw_vertices_up, "DrawVerticesUP", CRACKDOWN_GUEST_ORIGINAL(826B9688), State<xs::DrawVerticesUp, cs::DrawUps>);
