@@ -9,7 +9,7 @@
 
 <!-- title_readme:header end -->
 <!-- title_readme:badges begin 45d7fd23 -->
-[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/CrackdownRewrite?label=release)](https://github.com/GaetanVigner/CrackdownRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.810-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
+[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/CrackdownRewrite?label=release)](https://github.com/GaetanVigner/CrackdownRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.810-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/4296-crackdown/)
 
 <!-- title_readme:badges end -->
 <!-- title_readme:screenshots begin e5c328c5 -->
