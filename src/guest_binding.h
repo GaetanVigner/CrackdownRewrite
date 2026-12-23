@@ -39,6 +39,15 @@ extern const rex::PPCImageInfo PPCImageConfig;
     ::any360::host::rexglue::xdk::__VA_ARGS__(ctx, base, CRACKDOWN_GUEST_ORIGINAL(address));   \
   }
 
+// The same for an Any360 handler that takes parameters of the title's build after its fallback (a CRT build's table,
+// XAudio's lock and fill step).
+#define CRACKDOWN_BIND_ANY360_WITH(address, handler, ...)                                     \
+  REX_EXTERN(CRACKDOWN_GUEST_ORIGINAL(address));                                              \
+  REX_HOOK_RAW(CRACKDOWN_GUEST_FUNC(address)) {                                               \
+    ::any360::host::rexglue::xdk::handler(ctx, base, CRACKDOWN_GUEST_ORIGINAL(address),       \
+                                          __VA_ARGS__);                                       \
+  }
+
 // The guest function at `address` runs Any360's native D3D flush `handler` (in any360::host::rexglue::d3d_draw, from
 // any360/host/d3d_draw.h), with its own code as the fallback.
 #define CRACKDOWN_BIND_D3D(address, handler)                                                  \
