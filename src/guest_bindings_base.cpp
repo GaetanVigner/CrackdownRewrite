@@ -266,6 +266,52 @@ CRACKDOWN_BIND_ANY360(826B9688, D3dState<d3d_state::DrawVerticesUp>)
 CRACKDOWN_BIND_ANY360(826AD598, D3dState<d3d_state::TextureDimensions>)
 // A texture level's bytes (its sizes aligned to the format's blocks).
 CRACKDOWN_BIND_ANY360(826AD108, D3dState<d3d_state::TextureLevelBytes>)
+// The C runtime functions Any360 has natives for, as Any360's tools/xdk_crt.py finds them in this guest's generated
+// code by their instructions (the builds' locale, tables and registers read from the bodies, copied from its output).
+// Most run as host routines only with --any360_xdk_unchecked=true (their in-game check, --any360_xdk_verify=true);
+// otherwise their own code runs. ceil (82AB5FD0) and _add_exp (82AC4470) stay on decomp/ (bound below).
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AB5EA8{0x82BA44C8, false, 3, -1, -1, -1, 10u, 0u, 23};
+CRACKDOWN_BIND_ANY360_WITH(82AB5EA8, CrtParseNative, &kParse_82AB5EA8)
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AB5EB8{0x82BA44C8, true, 3, -1, -1, -1, 10u, 0u, 24};
+CRACKDOWN_BIND_ANY360_WITH(82AB5EB8, CrtParseNative, &kParse_82AB5EB8)
+CRACKDOWN_BIND_ANY360(82AB5EC8, CrtFloorNative)  // floor
+CRACKDOWN_BIND_ANY360(82AB61F0, CrtMemcpySNative)  // memcpy_s
+CRACKDOWN_BIND_ANY360(82AB62C8, CrtMemmoveSNative)  // memmove_s
+static const ::any360::xdk::CrtAsinBuild kTable_82AB65F0{0x82BA3C20};  // asin_acos
+CRACKDOWN_BIND_ANY360_WITH(82AB65F0, CrtAsinAcosNative, &kTable_82AB65F0)
+CRACKDOWN_BIND_ANY360(82AB9D58, CrtWcschrNative)  // wcschr
+CRACKDOWN_BIND_ANY360(82ABAED0, CrtWcsicmpNative)  // _wcsicmp
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82ABB320{0x82BA44C8, false, 4, 5, 6, 7, 0u, 0u, 23};
+CRACKDOWN_BIND_ANY360_WITH(82ABB320, CrtParseNative, &kParse_82ABB320)
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82ABB618{0x82BA44C8, false, 3, 4, 5, -1, 0u, 0u, 23};
+CRACKDOWN_BIND_ANY360_WITH(82ABB618, CrtParseNative, &kParse_82ABB618)
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82ABB638{0x82BA44C8, false, 3, 4, 5, -1, 0u, 1u, 23};
+CRACKDOWN_BIND_ANY360_WITH(82ABB638, CrtParseNative, &kParse_82ABB638)
+CRACKDOWN_BIND_ANY360(82ABCFB8, CrtWcsstrNative)  // wcsstr
+static const ::any360::xdk::CrtCtypeBuild kCtype_82ABF498{0x82BA43E8, 0x103};
+CRACKDOWN_BIND_ANY360_WITH(82ABF498, CrtCtypeNative, &kCtype_82ABF498)
+static const ::any360::xdk::CrtCtypeBuild kCtype_82ABF4B8{0x82BA43E8, 0x4};
+CRACKDOWN_BIND_ANY360_WITH(82ABF4B8, CrtCtypeNative, &kCtype_82ABF4B8)
+static const ::any360::xdk::CrtCtypeBuild kCtype_82ABF4D8{0x82BA43E8, 0x80};
+CRACKDOWN_BIND_ANY360_WITH(82ABF4D8, CrtCtypeNative, &kCtype_82ABF4D8)
+static const ::any360::xdk::CrtCtypeBuild kCtype_82ABF4F8{0x82BA43E8, 0x8};
+CRACKDOWN_BIND_ANY360_WITH(82ABF4F8, CrtCtypeNative, &kCtype_82ABF4F8)
+static const ::any360::xdk::CrtCtypeBuild kCtype_82ABF518{0x82BA43E8, 0x107};
+CRACKDOWN_BIND_ANY360_WITH(82ABF518, CrtCtypeNative, &kCtype_82ABF518)
+CRACKDOWN_BIND_ANY360(82AC2BB0, CrtUint64ToDoubleNative)  // uint64_to_double
+CRACKDOWN_BIND_ANY360(82AC3D40, CrtStrlenWordsNative)  // strlen_words
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AC4618{0x82BA44C8, true, 4, 5, 6, 7, 0u, 0u, 24};
+CRACKDOWN_BIND_ANY360_WITH(82AC4618, CrtParseNative, &kParse_82AC4618)
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82AC48F0{0x82BA44C8, true, 3, 4, 5, -1, 0u, 0u, 24};
+CRACKDOWN_BIND_ANY360_WITH(82AC48F0, CrtParseNative, &kParse_82AC48F0)
+// The D3D runtime's append to a recording buffer, RingAlloc (the command buffer's reservation; it declines where the
+// runtime makes room first) and D3DVertexBuffer_Lock (with Any360's native draws).
+CRACKDOWN_BIND_ANY360(826B3F30, D3dBufferAppend)
+CRACKDOWN_BIND_ANY360(826BA458, D3dState<d3d_state::Reserve>)
+CRACKDOWN_BIND_D3D(826ACE40, VertexBufferLockOrOriginal)
+// XAudio's mix (xdk::XAudioMix), the caller of the bound ramp 82A4B6A0: lock 0x82D2AF58, XMemSet sub_82742E80 steps by
+// the global 0x82B84FE8; vmaddfp fused (Any360's tools/xaudio_bindings.py crackdown).
+CRACKDOWN_BIND_ANY360_WITH(82A4B7C8, XAudioMix, 0x82D2AF58, 0x82B84FE8, ::any360::xdk::VectorMultiplyAdd::kFused)
 // The render and sampler state fields (any360::xdk::d3d_fields).
 CRACKDOWN_BIND_ANY360(826B0E90, D3dState<d3d_state::Field<any360::xdk::d3d_fields::kPrimitiveResetEnable>>)
 CRACKDOWN_BIND_ANY360(826AF8E8, D3dState<d3d_state::Field<any360::xdk::d3d_fields::kFillMode>>)
