@@ -5,6 +5,8 @@
 
 #include <cstdint>
 
+#include <rex/cvar.h>
+
 #include "any360/host/xdk_natives.h"
 #include "guest_hooks.h"
 #include "guest_layout.h"
@@ -145,6 +147,19 @@ void crackdown::hooks::XAudioMixRamp(PPCContext& ctx, uint8_t* base, GuestFuncti
 
 // The D3D runtime's upload of the shader constants a mask marks as changed into the command buffer (r3 device, r4
 // mask, r5 index, r6 constants); this runtime keeps the buffer's write pointer at device + 48.
+// IDirect3DQuery9::GetData (r3 the query, r4 the data, r5 its size, r6 the flags): Any360's native with
+// crackdown_d3d_query_get_data, the runtime's own code otherwise.
+REXCVAR_DEFINE_BOOL(crackdown_d3d_query_get_data, false, "Crackdown",
+                    "IDirect3DQuery9::GetData through Any360's native (any360::xdk D3dQueryGetData); read at the first call");
+void crackdown::hooks::D3dQueryGetData(PPCContext& ctx, uint8_t* base, GuestFunction original) {
+  static const bool native = REXCVAR_GET(crackdown_d3d_query_get_data);
+  if (native) {
+    any360::host::rexglue::xdk::D3dState<any360::host::rexglue::xdk::d3d_state::QueryGetData>(ctx, base, original);
+  } else {
+    original(ctx, base);
+  }
+}
+
 void crackdown::hooks::D3dDirtyConstants(PPCContext& ctx, uint8_t* base, GuestFunction original) {
   any360::host::rexglue::xdk::D3dDirtyConstants(ctx, base, original, 48);
 }
