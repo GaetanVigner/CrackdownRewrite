@@ -32,8 +32,9 @@ CRACKDOWN_BIND(82AB66E8, MathAsin)
 // The C runtime's atan2 and pow.
 CRACKDOWN_BIND(82AB64C0, MathAtan2)
 CRACKDOWN_BIND(82AB57F8, MathPow)
-// XAudio's I3DL2 reverb.
-CRACKDOWN_BIND(82A4DCF0, XAudioReverb)
+// XAudio's I3DL2 reverb (xdk::XAudioI3dl2Reverb): build B, vmaddfp fused (Any360's tools/xaudio_bindings.py crackdown).
+CRACKDOWN_BIND_ANY360_WITH(82A4DCF0, XAudioI3dl2Reverb, ::any360::xdk::XAudioI3dl2Build::kB,
+                           ::any360::xdk::VectorMultiplyAdd::kFused)
 CRACKDOWN_BIND(82AB61B8, CrtWcslen)
 CRACKDOWN_BIND(82AB9380, CrtStrchr)
 CRACKDOWN_BIND(82ABA4F0, CrtStrrchr)
