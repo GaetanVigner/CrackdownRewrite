@@ -304,6 +304,9 @@ CRACKDOWN_BIND_ANY360(826BA458, D3dState<d3d_state::Reserve>)
 // XAudio's mix (xdk::XAudioMix), the caller of the bound ramp 82A4B6A0: lock 0x82D2AF58, XMemSet sub_82742E80 steps by
 // the global 0x82B84FE8; vmaddfp fused (Any360's tools/xaudio_bindings.py crackdown).
 CRACKDOWN_BIND_ANY360_WITH(82A4B7C8, XAudioMix, 0x82D2AF58, 0x82B84FE8, ::any360::xdk::VectorMultiplyAdd::kFused)
+// XAudio's I3DL2 process (xdk::XAudioI3dl2Process): under the mix's lock 0x82D2AF58, the bound reverb 82A4DCF0.
+REX_EXTERN(CRACKDOWN_GUEST_FUNC(82A4DCF0));
+CRACKDOWN_BIND_ANY360_WITH(82A4F410, XAudioI3dl2Process, 0x82D2AF58, &CRACKDOWN_GUEST_FUNC(82A4DCF0))
 // XAudio's XMA submit (xdk::XAudioXmaSubmit), no stack slots.
 CRACKDOWN_BIND_ANY360_WITH(82A52850, XAudioXmaSubmit, ::any360::xdk::XAudioXmaSubmitStack::kNone)
 // D3DDevice_CreateTexture (xdk::D3dCreateTexture), its build as Any360's tools/d3d_textures.py reads it: the

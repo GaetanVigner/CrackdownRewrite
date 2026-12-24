@@ -15,7 +15,7 @@ processors 0xF000 (`--any360_cpu_affinity`, held in every log), city route
 - XAudio: the mix 82A4B7C8 (kFused), the XMA submit 82A52850.
 - `any360_xdk_unchecked = true` in `config/crackdown.toml`.
 
-Left out: the I3DL2 process 82A4F410 (not shown at least as fast, below), _strtoi64 and the D3D buffer append (no
+Left out of this push: the I3DL2 process 82A4F410 (its profile time was the old reverb's, below; bound again next), _strtoi64 and the D3D buffer append (no
 call on the route), D3DVertexBuffer_Lock (D3D handler binds frozen: the verify does not cover them), ceil and _add_exp
 (already on decompiled replacements), _finite / _sptype (no call), Get/SetLastError, Havok's byte loops (middleware).
 
@@ -59,4 +59,5 @@ Profiles (40 s after 70 s, `ab/profile-*`), inclusive time:
 The I3DL2 process's time is the reverb's: the host rows give XAudioReverbLeafFma (the reverb bound at 82A4DCF0 since
 November) 167.7 ms before and 466.8 ms of the 477.6 ms under RunI3dl2ProcessSlow after; the process and its route add
 about 11 ms. The same leaf took 2.8x longer in the second launch, one launch an arm, so the profile does not show the
-process native slower; it stays unbound until measured without a skip list.
+process native slower. It was left out of 1920cf8 on the earlier reading and is bound again with the new reverb
+(XAudioI3dl2Reverb) in the next build, both verified in game before they ship.
