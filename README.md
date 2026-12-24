@@ -70,6 +70,9 @@ Frame rate uncapped, the same route every launch (title screen to Pacific City b
 Updated 2026-12-14, built and tested with Any360 0.1.810 (08b8b750). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
+Library natives, 2026-12-24 (Any360 0.1.1204, f5b986a0): 16 more of Any360's natives bound (C runtime, the D3D command buffer and CreateTexture, XAudio's mix and XMA submit), checked in game with 0 different in 125,000,000 calls; the A/B is neutral on the GPU-bound Radeon and the XAudio mix costs 2.9x less. Evidence: [docs/perf/2026-12-24-ready-natives](docs/perf/2026-12-24-ready-natives/README.md).
+
+
 <!-- title_readme:stages begin e3f36ef7 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
