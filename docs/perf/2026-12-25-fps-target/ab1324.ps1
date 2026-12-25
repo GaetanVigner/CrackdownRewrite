@@ -12,7 +12,7 @@
 # --any360_hitch_trace_ms=-HitchMs, reports in hitch-<arm>\) (--any360_gpu_screenshot, then the .go file) to shot-<arm>.png.
 param([Parameter(Mandatory)][ValidateSet('getdata', 'msaa', 'tile', 'target')][string]$Set,
       [int]$Runs = 5, [int]$Seconds = 135, [int]$WindowStart = 70, [int]$WindowEnd = 130, [int]$ShotAt = 100,
-      [ValidateSet('G', 'R')][string]$Lot = 'R', [switch]$NoShot, [switch]$ShotOnly, [switch]$HitchOnly, [int]$HitchMs = 50, [string]$ProfileArm = '', [int]$MaxReplace = 2)
+      [ValidateSet('G', 'R')][string]$Lot = 'R', [switch]$NoShot, [switch]$ShotOnly, [switch]$HitchOnly, [int]$HitchMs = 50, [string]$ProfileArm = '', [switch]$CaptureOnly, [int]$CaptureKicks = 36, [int]$MaxReplace = 2)
 $ErrorActionPreference = 'Stop'
 . F:\Crackdown\tools\machine-lock.ps1
 . F:\Crackdown\scratch\ports-handler\run-slots.ps1
@@ -27,6 +27,7 @@ $profRuns = Join-Path $out 'profile-runs.txt'
 $disturbedFile = Join-Path $out 'disturbed.txt'
 $procs = Join-Path $out 'procs.txt'
 $log = Join-Path $out 'ab.log'
+$capDir = 'F:\Crackdown\scratch\bind-ready-crackdown\captures'
 function Write-Step([string]$m) { "$(Get-Date -Format s) $m" | Tee-Object -FilePath $log -Append }
 $mask = if ($Lot -eq 'G') { '0x0F00' } else { '0xF000' }
 $device = if ($Lot -eq 'G') { 'NVIDIA' } else { 'Radeon' }
@@ -55,6 +56,15 @@ function Invoke-Launch([string]$v, [string]$tag, [string[]]$extra, [string]$file
             while (((Get-Date) - $t0).TotalSeconds -lt $Seconds -and -not $p.HasExited) {
                 Start-Sleep -Milliseconds 500
                 $s = ((Get-Date) - $t0).TotalSeconds
+                if ($tag -eq 'cap' -and -not $shotGo -and $s -ge $ShotAt) { $shotGo = $true; New-Item -ItemType File -Force "$capDir\crackdown_hq_tile_$v.a360cap.go" | Out-Null }
+                if ($tag -eq 'prof') {
+                    foreach ($mark in 70, 110) {
+                        if ($s -ge $mark -and -not (Test-Path "$out\threads-$v-$mark.csv")) {
+                            (Get-Process -Id $p.Id).Threads | ForEach-Object { [pscustomobject]@{ id = $_.Id; cpu_ms = $_.TotalProcessorTime.TotalMilliseconds; start = '0x{0:X}' -f [int64]$_.StartAddress } } |
+                                Export-Csv -NoTypeInformation "$out\threads-$v-$mark.csv"
+                        }
+                    }
+                }
                 if ($tag -eq 'shot' -and -not $shotGo -and $s -ge $ShotAt) { $shotGo = $true; New-Item -ItemType File -Force "$out\shot-$v.png.go" | Out-Null }
                 if ($s -ge $next) {
                     $next += 10
@@ -80,7 +90,7 @@ function Invoke-Launch([string]$v, [string]$tag, [string[]]$extra, [string]$file
             $newLog = Get-ChildItem $logs -Filter 'crackdown_*.log' | Where-Object { $cdLogsBefore -notcontains $_.Name } | Sort-Object LastWriteTime | Select-Object -Last 1
             $kept = Join-Path $out "$v-$tag-$($newLog.Name)"
             Copy-Item $newLog.FullName $kept
-            if ($script:disturbed -and $tag -notin 'shot', 'hitch', 'prof') { "=== $v ($(Split-Path $kept -Leaf))" | Out-File $disturbedFile -Append -Encoding utf8 }
+            if ($script:disturbed -and $tag -notin 'shot', 'hitch', 'prof', 'cap') { "=== $v ($(Split-Path $kept -Leaf))" | Out-File $disturbedFile -Append -Encoding utf8 }
             else { "=== $v ($(Split-Path $kept -Leaf))" | Out-File $file -Append -Encoding utf8 }
             $skip = (Select-String -Path $kept -Pattern 'host MSAA \d, render scale|single.tile|query_get_data|GetData' | Select-Object -First 2 | ForEach-Object Line) -join ' / '
             $m = (Select-String -Path $kept -Pattern 'allowed \(mask' | Select-Object -Last 1).Line
@@ -101,7 +111,7 @@ function Invoke-Launch([string]$v, [string]$tag, [string[]]$extra, [string]$file
             if ($tag -eq 'shot') {
                 Write-Step "$v shot: $(if (Test-Path "$out\shot-$v.png") { 'written' } else { 'NOT written' })"
             }
-            if ($extra.Count -and $tag -notin 'shot', 'hitch') {
+            if ($extra.Count -and $tag -notin 'shot', 'hitch', 'cap') {
                 foreach ($f in 'profile.txt', 'profile.csv') {
                     $src = Join-Path $logs $f
                     if (Test-Path $src) { Move-Item -Force $src (Join-Path $out "profile-$v.$($f.Split('.')[1])") }
@@ -113,12 +123,12 @@ function Invoke-Launch([string]$v, [string]$tag, [string[]]$extra, [string]$file
             while (-not ($slot = Enter-RunSlot -Title "crackdown ready-natives ab $v $tag")) { Start-Sleep 20 }
             try { & $job } finally { Exit-RunSlot $slot }
         }
-        if ($tag -in 'shot', 'hitch', 'prof') { Invoke-WithMachineLock -Name "crackdown ab1324 $Set $tag $v" -Lot $Lot -ScriptBlock $slotted } else { & $slotted }
+        if ($tag -in 'shot', 'hitch', 'prof', 'cap') { Invoke-WithMachineLock -Name "crackdown ab1324 $Set $tag $v" -Lot $Lot -ScriptBlock $slotted } else { & $slotted }
     } finally { }
 }
 
 Write-Step "set $Set; exe $(Get-Item (Join-Path $build 'crackdown.exe') | ForEach-Object LastWriteTime); $Runs an arm, $Seconds s, window $WindowStart-$WindowEnd s, mask $mask, $device, lot $Lot"
-if (-not $ShotOnly -and -not $HitchOnly -and -not $ProfileArm) {
+if (-not $ShotOnly -and -not $HitchOnly -and -not $ProfileArm -and -not $CaptureOnly) {
 # The timed series starts only once F:\Crackdown\scratch\bind-ready-crackdown\timed.go exists (the lock order the Ports
 # handler sets: other sessions' checks ahead of it).
 $gate = 'F:\Crackdown\scratch\bind-ready-crackdown\timed.go'
@@ -147,7 +157,13 @@ Invoke-WithMachineLock -Lane AB -Name "crackdown ab1324 $Set timed series" -Scri
 }
 if ($script:stopped) { exit 2 }
 }
-if ($ProfileArm) {
+if ($CaptureOnly) {
+    foreach ($v in $variants.Keys) {
+        Invoke-Launch $v 'cap' @("--any360_gpu_capture=$capDir\crackdown_hq_tile_$v.a360cap", "--any360_gpu_capture_kicks=$CaptureKicks") $profRuns
+        $c = Get-Item "$capDir\crackdown_hq_tile_$v.a360cap" -ErrorAction SilentlyContinue
+        Write-Step "$v capture: $(if ($c) { '{0:N1} MB' -f ($c.Length / 1MB) } else { 'NOT written' })"
+    }
+} elseif ($ProfileArm) {
     Invoke-Launch $ProfileArm 'prof' @('--any360_profile_seconds=40', '--any360_profile_after=70') $profRuns
 } elseif ($HitchOnly) {
     foreach ($v in $variants.Keys) {
