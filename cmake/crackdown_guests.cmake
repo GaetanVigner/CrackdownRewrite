@@ -83,6 +83,9 @@ endfunction()
 
 set(CRACKDOWN_GUEST_TARGETS)
 crackdown_add_guest(base guest_base_ "${CMAKE_CURRENT_SOURCE_DIR}/generated/default" src/guest_bindings_base.cpp)
+# The native of the base guest's function 0x825BB3B8 (src/native_825BB3B8.h), built with that guest's recompiled code:
+# its pch, options and symbol names.
+target_sources(crackdown_guest_base_recomp PRIVATE src/native_825BB3B8.cpp)
 
 set(CRACKDOWN_TU6_DIR "${CMAKE_CURRENT_SOURCE_DIR}/generated/tu6")
 if(EXISTS "${CRACKDOWN_TU6_DIR}/sources.cmake")

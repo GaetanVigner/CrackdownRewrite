@@ -81,6 +81,7 @@ set(CRACKDOWN_SOURCES
     src/hle_capture.cpp
     src/hle_records.cpp
     src/single_tile_scene.cpp
+    src/billboard_sprites.cpp
     src/log_filter.cpp
     src/log_path.cpp
     src/main_menu_quit.cpp

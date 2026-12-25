@@ -139,6 +139,10 @@ void RenderObjects(PPCContext&, uint8_t*, GuestFunction original);
 void RenderHud(PPCContext&, uint8_t*, GuestFunction original);
 void TitleEntry(PPCContext&, uint8_t*, GuestFunction original);
 
+// The billboard sprite batches (src/billboard_sprites.h): the recompiled code, its native, or both compared. Bound
+// for the base guest only.
+void BillboardSprites(PPCContext&, uint8_t*, GuestFunction original);
+
 // Guest functions the hooks call that no hook replaces; each build's bindings supply their own (GuestImage::calls).
 struct GuestCalls {
   GuestFunction movie_singleton;
