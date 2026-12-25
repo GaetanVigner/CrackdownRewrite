@@ -1,0 +1,1 @@
+crackdown_add_test(pm4_scan_tests SOURCES pm4_scan_tests.cpp)
