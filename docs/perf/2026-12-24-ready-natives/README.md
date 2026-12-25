@@ -60,4 +60,4 @@ The I3DL2 process's time is the reverb's: the host rows give XAudioReverbLeafFma
 November) 167.7 ms before and 466.8 ms of the 477.6 ms under RunI3dl2ProcessSlow after; the process and its route add
 about 11 ms. The same leaf took 2.8x longer in the second launch, one launch an arm, so the profile does not show the
 process native slower. It was left out of 1920cf8 on the earlier reading and is bound again with the new reverb
-(XAudioI3dl2Reverb) in the next build, both verified in game before they ship.
+(XAudioI3dl2Reverb) in the next build, both verified in game before they ship. Checked and profiled on Any360 0.1.1324: `../2026-12-25-i3dl2-reverb`.
