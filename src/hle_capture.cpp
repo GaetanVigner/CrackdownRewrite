@@ -26,6 +26,7 @@
 #include <rex/ppc.h>
 #include <rex/system/kernel_state.h>
 
+#include "billboard_sprites.h"
 #include "guest_memory.h"
 #include "guest_hooks.h"
 #include "hang_watchdog.h"
@@ -1031,7 +1032,8 @@ void crackdown::hooks::D3dDrawVertices(PPCContext& ctx, uint8_t* base, GuestFunc
                          crackdown::RecordKind::kDraw);
 }
 
-void crackdown::hooks::D3dBeginVertices(PPCContext& ctx, uint8_t* base, GuestFunction original) {
+namespace {
+void BeginVertices(PPCContext& ctx, uint8_t* base, crackdown::hooks::GuestFunction original) {
   // BeginVertices: every caller skips the vertex writes when it returns 0.
   if (crackdown::SingleTileSuppressed()) {
     ctx.r3.u64 = 0;
@@ -1040,6 +1042,19 @@ void crackdown::hooks::D3dBeginVertices(PPCContext& ctx, uint8_t* base, GuestFun
   crackdown::CaptureDraw(ctx, base, true,
                          [&] { any360::host::rexglue::d3d_draw::BeginVerticesOrOriginal(ctx, base, original); },
                          crackdown::RecordKind::kBeginVertices);
+}
+}  // namespace
+
+// While crackdown_native_825BB3B8_verify runs the recompiled 825BB3B8, its calls are recorded (billboard_sprites.h).
+void crackdown::hooks::D3dBeginVertices(PPCContext& ctx, uint8_t* base, GuestFunction original) {
+  crackdown::billboard_sprites::BeginVerticesLog* const recording = crackdown::billboard_sprites::t_begin_vertices_log;
+  if (!recording) [[likely]] {
+    BeginVertices(ctx, base, original);
+    return;
+  }
+  const int slot = recording->Before(ctx, base);
+  BeginVertices(ctx, base, original);
+  recording->After(slot, ctx, base);
 }
 
 void crackdown::hooks::D3dBeginIndexedVertices(PPCContext& ctx, uint8_t* base, GuestFunction original) {
