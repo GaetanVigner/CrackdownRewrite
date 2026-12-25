@@ -1,0 +1,20 @@
+off: 5 launches
+  off-1-crackdown_040.log: dip 1% low 8 FPS, slowest 133.7 ms, 42 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  off-3-crackdown_042.log: dip 1% low 7 FPS, slowest 139.2 ms, 42 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  off-5-crackdown_044.log: dip 1% low 7 FPS, slowest 139.9 ms, 43 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  off-7-crackdown_046.log: dip 1% low 7 FPS, slowest 140.4 ms, 43 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  off-9-crackdown_048.log: dip 1% low 7 FPS, slowest 138.8 ms, 43 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  steady (30 periods): FPS mean 8.4 (median 8.4, min 8.3), 10% low mean 8.2 (median 8.2, min 7.7), 1% low mean 7.6 (median 7.5, min 7.1); process private memory mean 2839 MB, max 2883 MB
+  usage: CPU% of a core mean 32 (median 32) [4 processors allowed, mask 0xF000]; CPU% of the allowed mean 8 (median 8); GPU% mean 99 (median 99); FPS per CPU% mean 0.26 (median 0.26); FPS per GPU% mean 0.09 (median 0.08)
+  dips (5): 1% low mean 7.2, slowest frame mean 138.4 ms, over 16.7 ms mean 42.6, texture loading mean 0.00 ms a frame
+on: 5 launches
+  on-2-crackdown_041.log: dip 1% low 7 FPS, slowest 151.2 ms, 38 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  on-4-crackdown_043.log: dip 1% low 7 FPS, slowest 151.7 ms, 40 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  on-6-crackdown_045.log: dip 1% low 7 FPS, slowest 144.5 ms, 40 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  on-8-crackdown_047.log: dip 1% low 7 FPS, slowest 144.0 ms, 41 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  on-10-crackdown_049.log: dip 1% low 7 FPS, slowest 146.2 ms, 39 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 8-8
+  steady (30 periods): FPS mean 7.8 (median 7.8, min 7.6), 10% low mean 7.7 (median 7.7, min 7.3), 1% low mean 7.1 (median 7.1, min 6.6); process private memory mean 2996 MB, max 3028 MB
+  usage: CPU% of a core mean 32 (median 32) [4 processors allowed, mask 0xF000]; CPU% of the allowed mean 8 (median 8); GPU% mean 99 (median 99); FPS per CPU% mean 0.24 (median 0.24); FPS per GPU% mean 0.08 (median 0.08)
+  dips (5): 1% low mean 6.8, slowest frame mean 147.5 ms, over 16.7 ms mean 39.6, texture loading mean 0.00 ms a frame
+off against on: steady fps z +6.65, p10 z +6.02, p1 z +5.68; dips 1% low z +2.61, slowest z -2.61
+off against on: usage cpu z -0.39, gpu z -1.55, fps_per_cpu z +2.78, fps_per_gpu z +6.65
