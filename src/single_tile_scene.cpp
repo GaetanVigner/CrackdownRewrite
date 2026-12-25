@@ -52,7 +52,7 @@
 REXCVAR_DEFINE_BOOL(crackdown_single_tile_scene, false, "Crackdown",
                     "Experimental: render the main scene at 1x MSAA in one predicated tile instead of two 2x MSAA "
                     "tiles; read once, when the scene render targets are first created");
-REXCVAR_DEFINE_BOOL(crackdown_single_tile_fast_scan, false, "Crackdown",
+REXCVAR_DEFINE_BOOL(crackdown_single_tile_fast_scan, true, "Crackdown",
                     "With crackdown_single_tile_scene: the command buffer scan tests only the one scissor register a "
                     "packet can hold and the shader literals by their bit range (src/pm4_scan.h), same patches");
 
