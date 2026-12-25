@@ -8,6 +8,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -19,6 +20,7 @@
 #endif
 
 #include <any360/gfx/frame_counter.h>
+#include <fmt/format.h>
 #include <any360/sys/version.h>
 #include <rex/hook.h>
 #include <rex/logging.h>
@@ -93,18 +95,26 @@ uint64_t PrivateBytes() {
 // runs, so a route on ReXGlue's GPU and on Any360's compares line for line (Any360's own report counts the frames it
 // presents, ReXGlue has none: docs/perf/2026-11-26-any360-vs-rexglue). Swap thread only.
 std::vector<float> g_period_ms;
-std::optional<std::chrono::steady_clock::time_point> g_period_start, g_period_last;
+std::optional<std::chrono::steady_clock::time_point> g_period_start, g_period_last, g_first_swap;
+// The period's frames over crackdown_slow_frame_ms: (seconds since the first swap at the frame's end, its length).
+std::vector<std::pair<double, float>> g_slow_frames;
 
 void LogFrameTimes() {
   const int seconds = REXCVAR_GET(crackdown_frame_log_seconds);
   if (seconds <= 0) return;
   const auto now = std::chrono::steady_clock::now();
   if (!g_period_start) {
-    g_period_start = g_period_last = now;
+    g_period_start = g_period_last = g_first_swap = now;
     g_period_ms.reserve(4096);
+    g_slow_frames.reserve(256);
     return;
   }
-  g_period_ms.push_back(std::chrono::duration<float, std::milli>(now - *g_period_last).count());
+  const float frame_ms = std::chrono::duration<float, std::milli>(now - *g_period_last).count();
+  g_period_ms.push_back(frame_ms);
+  if (const int slow_ms = REXCVAR_GET(crackdown_slow_frame_ms); slow_ms > 0 && frame_ms > slow_ms &&
+      g_slow_frames.size() < g_slow_frames.capacity()) {
+    g_slow_frames.emplace_back(std::chrono::duration<double>(now - *g_first_swap).count(), frame_ms);
+  }
   g_period_last = now;
   const double elapsed = std::chrono::duration<double>(now - *g_period_start).count();
   if (elapsed < seconds) return;
@@ -115,6 +125,14 @@ void LogFrameTimes() {
               "{:.1f} FPS, 1% low {:.1f} FPS; slowest frame {:.1f} ms; {} MB private",
               fps, elapsed, f.median_ms, 1e3 / f.median_ms, 1e3 / f.p90_ms, 1e3 / f.p99_ms, slowest,
               PrivateBytes() >> 20);
+  if (REXCVAR_GET(crackdown_slow_frame_ms) > 0) {
+    std::string list;
+    for (const auto& [at, ms] : g_slow_frames) list += fmt::format(" {:.3f}:{:.1f}", at, ms);
+    REXLOG_INFO("Crackdown: frames over {} ms (s since the first swap:ms), report at {:.3f} s:{}",
+                REXCVAR_GET(crackdown_slow_frame_ms), std::chrono::duration<double>(now - *g_first_swap).count(),
+                list.empty() ? std::string(" none") : list);
+    g_slow_frames.clear();
+  }
   g_period_ms.clear();
   g_period_start = now;
 }
