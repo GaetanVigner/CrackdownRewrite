@@ -399,12 +399,12 @@
    "total": 41219,
    "native": 634,
    "verified": 161,
-   "library": 6136,
+   "library": 6142,
    "middleware": 5524,
-   "recompiled": 28764
+   "recompiled": 28758
   },
   "game_functions": {
-   "total": 29069,
+   "total": 29063,
    "native": 277,
    "verified": 28
   }
