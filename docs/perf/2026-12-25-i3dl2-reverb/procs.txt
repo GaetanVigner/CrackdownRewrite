@@ -1,0 +1,52 @@
+﻿noreverb p1 t=10s outside=15,6s: fable2(10528) 10,5s, crackdown(51724) 6,5s, claude(28124) 1,2s, powershell(14644) 1,1s, powershell(16848) 0,6s
+noreverb p1 t=20s outside=15,6s: fable2(10528) 11,3s, crackdown(51724) 4,1s, powershell(14644) 0,9s, powershell(26740) 0,5s, powershell(16848) 0,5s
+noreverb p1 t=31s outside=20,8s: fable2(10528) 16,9s, crackdown(51724) 9,1s, powershell(14644) 1,1s, powershell(16848) 0,6s, powershell(26740) 0,5s
+noreverb p1 t=40s outside=14,1s: fable2(10528) 10,3s, crackdown(51724) 8,1s, powershell(14644) 0,9s, powershell(26740) 0,6s, powershell(16848) 0,4s
+noreverb p1 t=50s outside=16,3s: fable2(10528) 12,8s, crackdown(51724) 8,0s, powershell(14644) 1,1s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s
+noreverb p1 t=60s outside=16,7s: fable2(10528) 12,8s, crackdown(51724) 7,1s, powershell(14644) 1,0s, powershell(16848) 0,5s, powershell(26740) 0,4s
+noreverb p1 t=70s outside=15,9s: fable2(10528) 11,9s, crackdown(51724) 7,9s, powershell(14644) 1,2s, powershell(26740) 0,5s, powershell(16848) 0,4s
+noreverb p1 t=80s outside=14,6s DISTURBED: fable2(10528) 11,3s, crackdown(51724) 8,1s, powershell(14644) 1,0s, powershell(26740) 0,5s, powershell(16848) 0,4s
+noreverb p1 t=90s outside=23,3s DISTURBED: fable2(10528) 12,4s, crackdown(51724) 8,7s, claude(28124) 1,9s, claude(25312) 1,7s, powershell(14644) 1,3s
+noreverb p1 t=100s outside=18,6s DISTURBED: fable2(10528) 11,7s, crackdown(51724) 8,6s, claude(25312) 1,3s, svchost(8764) 1,1s, powershell(14644) 0,9s
+noreverb p1 t=110s outside=17,0s DISTURBED: fable2(10528) 12,5s, crackdown(51724) 9,2s, claude(28124) 1,1s, powershell(14644) 0,9s, powershell(16848) 0,5s
+noreverb p1 t=120s outside=17,0s DISTURBED: fable2(10528) 11,8s, crackdown(51724) 7,8s, claude(28124) 1,6s, powershell(14644) 0,9s, powershell(16848) 0,4s
+noreverb p1 t=130s outside=15,6s DISTURBED: fable2(10528) 12,4s, crackdown(51724) 7,6s, powershell(14644) 1,0s, powershell(26740) 0,4s, powershell(16848) 0,4s
+skipexp p1 t=10s outside=15,8s: fable2(10528) 12,2s, crackdown(20204) 7,1s, powershell(14644) 1,3s, powershell(16848) 0,4s, powershell(26740) 0,3s
+skipexp p1 t=20s outside=28,7s: fable2(10528) 25,1s, crackdown(20204) 3,5s, powershell(14644) 1,1s, powershell(16848) 0,5s, powershell(26740) 0,4s
+skipexp p1 t=30s outside=22,5s: fable2(10528) 18,9s, crackdown(20204) 8,8s, powershell(14644) 1,3s, powershell(16848) 0,6s, powershell(26740) 0,5s
+skipexp p1 t=41s outside=22,0s: fable2(10528) 18,2s, crackdown(20204) 9,8s, powershell(14644) 1,2s, powershell(16848) 0,5s, powershell(26740) 0,4s
+skipexp p1 t=50s outside=23,1s: fable2(10528) 19,5s, crackdown(20204) 8,3s, powershell(14644) 1,2s, powershell(26740) 0,5s, Taskmgr(48952) 0,5s
+skipexp p1 t=60s outside=19,4s: fable2(10528) 16,4s, crackdown(20204) 7,5s, powershell(14644) 1,0s, powershell(26740) 0,4s, powershell(16848) 0,4s
+skipexp p1 t=70s outside=18,5s: fable2(10528) 14,5s, crackdown(20204) 8,1s, powershell(14644) 1,2s, powershell(16848) 0,5s, powershell(26740) 0,4s
+skipexp p1 t=80s outside=19,9s DISTURBED: fable2(10528) 16,3s, crackdown(20204) 9,0s, powershell(14644) 1,0s, powershell(16848) 0,5s, powershell(26740) 0,4s
+skipexp p1 t=90s outside=22,7s DISTURBED: fable2(10528) 19,4s, crackdown(20204) 8,9s, powershell(14644) 1,0s, powershell(26740) 0,5s, powershell(16848) 0,4s
+skipexp p1 t=100s outside=24,5s DISTURBED: fable2(10528) 21,0s, crackdown(20204) 8,8s, powershell(14644) 1,0s, powershell(26740) 0,5s, powershell(16848) 0,5s
+skipexp p1 t=110s outside=19,9s DISTURBED: fable2(10528) 16,2s, crackdown(20204) 8,8s, powershell(14644) 1,2s, powershell(26740) 0,6s, powershell(16848) 0,5s
+skipexp p1 t=120s outside=20,3s DISTURBED: fable2(10528) 16,9s, crackdown(20204) 8,2s, powershell(14644) 1,1s, powershell(16848) 0,5s, powershell(26740) 0,5s
+skipexp p1 t=130s outside=18,6s DISTURBED: fable2(10528) 15,9s, crackdown(20204) 7,8s, powershell(14644) 1,0s, powershell(16848) 0,4s, powershell(26740) 0,4s
+noreverb p2 t=10s outside=18,7s: fable2(10528) 15,2s, crackdown(5124) 6,3s, powershell(14644) 1,0s, powershell(16848) 0,5s, powershell(26740) 0,5s
+noreverb p2 t=21s outside=21,2s: fable2(10528) 17,8s, crackdown(5124) 3,5s, powershell(14644) 1,0s, powershell(26740) 0,5s, powershell(16848) 0,4s
+noreverb p2 t=30s outside=20,2s: fable2(10528) 16,7s, crackdown(5124) 9,9s, powershell(14644) 1,0s, powershell(26740) 0,6s, powershell(16848) 0,5s
+noreverb p2 t=40s outside=20,5s: fable2(10528) 17,0s, crackdown(5124) 9,0s, powershell(14644) 1,0s, powershell(16848) 0,5s, powershell(26740) 0,4s
+noreverb p2 t=50s outside=21,5s: fable2(10528) 18,2s, crackdown(5124) 8,2s, powershell(14644) 1,1s, powershell(16848) 0,6s, powershell(26740) 0,4s
+noreverb p2 t=60s outside=16,3s: fable2(10528) 13,0s, crackdown(5124) 8,0s, powershell(14644) 1,0s, powershell(16848) 0,5s, powershell(26740) 0,5s
+noreverb p2 t=70s outside=17,8s: fable2(10528) 13,8s, crackdown(5124) 8,3s, powershell(14644) 1,1s, powershell(26740) 0,6s, powershell(16848) 0,5s
+noreverb p2 t=80s outside=3,5s: crackdown(5124) 9,0s, powershell(14644) 1,1s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s, claude(25312) 0,2s
+noreverb p2 t=90s outside=3,2s: crackdown(5124) 8,3s, powershell(14644) 0,9s, powershell(16848) 0,5s, claude(25312) 0,4s, Taskmgr(48952) 0,3s
+noreverb p2 t=100s outside=3,0s: crackdown(5124) 8,1s, powershell(14644) 1,0s, powershell(16848) 0,5s, Taskmgr(48952) 0,3s, claude(5868) 0,1s
+noreverb p2 t=110s outside=3,0s: crackdown(5124) 7,9s, powershell(14644) 1,1s, powershell(16848) 0,5s, Taskmgr(48952) 0,3s, claude(5868) 0,2s
+noreverb p2 t=120s outside=3,2s: crackdown(5124) 8,0s, powershell(14644) 1,1s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s, claude(5868) 0,2s
+noreverb p2 t=130s outside=2,9s: crackdown(5124) 7,7s, powershell(14644) 1,0s, powershell(16848) 0,4s, Taskmgr(48952) 0,3s, claude(5868) 0,2s
+skipexp p2 t=10s outside=3,1s: crackdown(8204) 6,7s, powershell(14644) 1,0s, powershell(16848) 0,5s, Taskmgr(48952) 0,4s, audiodg(48068) 0,2s
+skipexp p2 t=20s outside=2,7s: crackdown(8204) 4,5s, powershell(14644) 0,9s, powershell(16848) 0,6s, Taskmgr(48952) 0,4s, claude(5868) 0,1s
+skipexp p2 t=30s outside=3,0s: crackdown(8204) 8,9s, powershell(14644) 1,0s, powershell(16848) 0,5s, Taskmgr(48952) 0,3s, opera(20356) 0,2s
+skipexp p2 t=40s outside=2,9s: crackdown(8204) 8,2s, powershell(14644) 0,9s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s, audiodg(48068) 0,2s
+skipexp p2 t=50s outside=3,1s: crackdown(8204) 6,9s, powershell(14644) 1,0s, powershell(16848) 0,5s, Taskmgr(48952) 0,4s, claude(28124) 0,2s
+skipexp p2 t=60s outside=4,4s: crackdown(8204) 7,8s, claude(28124) 1,0s, powershell(14644) 0,9s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s
+skipexp p2 t=70s outside=2,9s: crackdown(8204) 6,9s, powershell(14644) 0,9s, powershell(16848) 0,5s, Taskmgr(48952) 0,3s, claude(5868) 0,2s
+skipexp p2 t=80s outside=2,8s: crackdown(8204) 8,0s, powershell(14644) 1,0s, powershell(16848) 0,4s, Taskmgr(48952) 0,3s, sihost(8572) 0,2s
+skipexp p2 t=90s outside=3,0s: crackdown(8204) 8,6s, powershell(14644) 1,1s, powershell(16848) 0,6s, Taskmgr(48952) 0,4s, audiodg(48068) 0,2s
+skipexp p2 t=100s outside=3,2s: crackdown(8204) 7,9s, powershell(14644) 1,0s, Taskmgr(48952) 0,5s, powershell(16848) 0,4s, claude(5868) 0,2s
+skipexp p2 t=110s outside=2,7s: crackdown(8204) 7,9s, powershell(14644) 1,0s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s, claude(5868) 0,2s
+skipexp p2 t=120s outside=3,0s: crackdown(8204) 7,0s, powershell(14644) 1,0s, powershell(16848) 0,5s, Taskmgr(48952) 0,4s, audiodg(48068) 0,2s
+skipexp p2 t=130s outside=3,0s: crackdown(8204) 6,9s, powershell(14644) 0,9s, powershell(16848) 0,4s, Taskmgr(48952) 0,4s, claude(28124) 0,2s
