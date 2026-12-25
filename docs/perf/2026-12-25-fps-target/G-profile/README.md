@@ -7,7 +7,8 @@ their log lines. 188 FPS in the window (about 7,520 frames); "us a frame" = ms /
 
 The 0.1.1324 profiler overstates threads that run in short bursts (audio) 8-12x per function; the per-thread times
 below come from the system's thread times, not from the profiler. Per-function figures of burst threads are marked
-"overstated, 1324 profiler".
+"overstated, 1324 profiler". Any360 0.1.1391 fixes that profiler (profiles of 0.1.1324-0.1.1390 overstate every bursty thread): the
+function ranking is to be redone on 0.1.1391 or later before work is ranked from it.
 
 ## Threads (349 % of a core in all, 102 threads)
 
