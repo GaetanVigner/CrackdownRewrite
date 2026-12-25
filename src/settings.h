@@ -19,6 +19,7 @@ REXCVAR_DECLARE(int32_t, crackdown_frame_rate);
 REXCVAR_DECLARE(std::string, crackdown_window_tag);
 REXCVAR_DECLARE(bool, crackdown_show_render_resolution);
 REXCVAR_DECLARE(int32_t, crackdown_frame_log_seconds);
+REXCVAR_DECLARE(int32_t, crackdown_slow_frame_ms);
 REXCVAR_DECLARE(bool, crackdown_msaa_compatibility);
 REXCVAR_DECLARE(bool, crackdown_detailed_logging);
 REXCVAR_DECLARE(std::string, crackdown_graphics_adapter);
