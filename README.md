@@ -65,7 +65,7 @@ Frame rate uncapped, the same route every launch (title screen to Pacific City b
 | **System calls** | 0 of 248 on `any360::sys`, 234 more opt-in (behind a flag, ReXGlue answers them by default), 11 more in Any360 but not bound yet (ReXGlue answers them), 3 stubs |
 | **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in: ReXGlue's GPU by default) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 277 of 29,069 functions rewritten in C++ (1.0%), 28 more verified against the original |
+| **Game code** | 277 of 29,063 functions rewritten in C++ (1.0%), 28 more verified against the original |
 
 Updated 2026-12-25, built and tested with Any360 0.1.1412 (fd6edb02). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
@@ -90,13 +90,13 @@ Offline audit, 2026-12-25, of the generated imports (248 system calls) against A
 - **Button glyphs.** The port's own overlay draws them (`src/glyph_overlay.cpp`, `src/font_atlas.cpp`): a rebuilt font atlas, glyph records swapped in guest memory, keyboard detection through ReXGlue's input capabilities. None of it goes through Any360's `GlyphPages`. Any360's `docs/GLYPHS.md` plans mechanism E (font glyph records) with Crackdown's adapter as its first user (phase 5), but it is not in Any360 yet.
 - **Base.** By design, the recompiled code's context and memory, the runtime's startup, its logging and cvars, its loader, threads and window.
 
-<!-- title_readme:stages begin bb228128 -->
+<!-- title_readme:stages begin d77fc6b9 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
 |---|---|---|
 | Recompiled | ReXGlue's runtime: emulated kernel, emulated GPU | the whole game plays, as upstream's port does |
-| System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; no call of these groups reaches ReXGlue's kernel then |
+| System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; ReXGlue's runtime still answers the video calls that no Any360 binding has yet |
 | Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | opt-in on `main`: `--any360_gpu=true` (resolution scale, host MSAA, pipeline cache); 160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti |
 | Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | five memory functions (`memcpy`, its forward copy, `memmove`, `memset`, the vector copy), compared with the game's own code on every call in game (21 M calls in the city for the first three) |
 | Game code | C++ rewritten function by function, checked against the recompiled original | the first functions rewritten and verified in a sandbox (the count is in the table above) |
@@ -131,7 +131,7 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
 <!-- title_readme:built-on end -->
-<!-- title_readme:running begin 82a20b70 -->
+<!-- title_readme:running begin 0bf19e67 -->
 ## Running it
 
 Both bindings are opt-in until they become the default:
@@ -140,7 +140,7 @@ Both bindings are opt-in until they become the default:
 crackdown.exe --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio
 ```
 
-`--any360_gpu=true` draws the game through `any360::gfx` (160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti); `--any360_sys_groups` puts the 248 system calls the game imports on `any360::sys`. The library functions run on `any360::xdk` by default (`--any360_xdk_natives=false` runs the game's own; `--any360_xdk_verify=true` runs both on every call and compares them). Left without a frame limit the title screen runs above 1,500 frames a second and does not take the Start button: `--crackdown_frame_rate=60` until that is fixed.
+`--any360_gpu=true` draws the game through `any360::gfx` (160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti); `--any360_sys_groups` puts the game's system calls on `any360::sys`, but for the video calls that no Any360 binding has yet (ReXGlue's runtime answers them). The library functions run on `any360::xdk` by default (`--any360_xdk_natives=false` runs the game's own; `--any360_xdk_verify=true` runs both on every call and compares them). Left without a frame limit the title screen runs above 1,500 frames a second and does not take the Start button: `--crackdown_frame_rate=60` until that is fixed.
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 

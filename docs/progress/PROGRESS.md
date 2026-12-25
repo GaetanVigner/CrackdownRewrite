@@ -8,11 +8,11 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
-| System calls on `any360::sys` | 0 | 248 | 0% | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; no call of these groups reaches ReXGlue's kernel then |
+| System calls on `any360::sys` | 0 | 248 | 0% | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; ReXGlue's runtime still answers the video calls that no Any360 binding has yet |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | opt-in on `main`: `--any360_gpu=true` (resolution scale, host MSAA, pipeline cache); 160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 277 | 29,069 | 1.0% | 28 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 314 | 6,583 | 4.8% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 277 | 29,063 | 1.0% | 28 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 314 | 6,589 | 4.8% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 5,567 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 42,694 | 2,667,844 | 1.6% | PowerPC instructions of the original |
 
@@ -316,15 +316,15 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 824xxxxx | game | 3,353 | 257,848 | 47 | 0 | 3,306 | 1.4% |
 | code 822xxxxx | game | 2,435 | 256,713 | 28 | 0 | 2,407 | 1.1% |
 | code 826xxxxx | game | 3,354 | 220,144 | 24 | 28 | 3,302 | 0.7% |
-| code 821xxxxx | game | 3,871 | 210,799 | 41 | 0 | 3,830 | 1.1% |
+| code 821xxxxx | game | 3,869 | 210,762 | 41 | 0 | 3,828 | 1.1% |
 | Havok Physics | middleware | 2,699 | 191,558 | 25 | 0 | 2,674 | 0.9% |
 | code 82Bxxxxx | game | 6,519 | 101,666 | 24 | 0 | 6,495 | 0.4% |
 | Kynapse (AI) | middleware | 1,200 | 71,736 | 5 | 0 | 1,195 | 0.4% |
 | SpeedTree | middleware | 560 | 42,091 | 10 | 0 | 550 | 1.8% |
 | C runtime (CRT) | library | 595 | 41,884 | 48 | 0 | 547 | 8.1% |
 | XDK D3D runtime | library | 556 | 35,345 | 197 | 132 | 227 | 35% |
-| code 82Axxxxx | game | 798 | 34,737 | 2 | 0 | 796 | 0.3% |
-| code 829xxxxx | game | 682 | 33,443 | 5 | 0 | 677 | 0.7% |
+| code 82Axxxxx | game | 796 | 34,699 | 2 | 0 | 794 | 0.3% |
+| code 829xxxxx | game | 680 | 33,423 | 5 | 0 | 675 | 0.7% |
 | Lua | middleware | 600 | 30,433 | 2 | 0 | 598 | 0.3% |
 | XDK audio (XAudio, XMA) | library | 484 | 28,795 | 17 | 0 | 467 | 3.5% |
 | code 827xxxxx | game | 366 | 25,239 | 2 | 0 | 364 | 0.5% |
@@ -334,6 +334,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | libpng 1.0.5 and zlib 1.1.4 | library | 194 | 14,367 | 5 | 0 | 189 | 2.6% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 194 | 9,291 | 3 | 0 | 191 | 1.5% |
 | zlib 1.2.3 | library | 9 | 2,512 | 0 | 1 | 8 | 0% |
+| library functions among the game code | library | 6 | 95 | 0 | 0 | 6 | 0% |
 | kernel import thunks | library | 2 | 6 | 0 | 0 | 2 | 0% |
 
 <details><summary>The 634 rewritten functions</summary>
