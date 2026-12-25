@@ -36,6 +36,7 @@
 #include <xxhash.h>
 #include "platform.h"
 #include "single_tile_scene.h"
+#include "suppressed_vertices.h"
 
 REXCVAR_DEFINE_BOOL(crackdown_hle_capture, false, "Crackdown",
                     "Developer diagnostics (HLE renderer): crackdown_hle_auto_capture records the next frames from the D3D "
@@ -1034,9 +1035,11 @@ void crackdown::hooks::D3dDrawVertices(PPCContext& ctx, uint8_t* base, GuestFunc
 
 namespace {
 void BeginVertices(PPCContext& ctx, uint8_t* base, crackdown::hooks::GuestFunction original) {
-  // BeginVertices: every caller skips the vertex writes when it returns 0.
   if (crackdown::SingleTileSuppressed()) {
-    ctx.r3.u64 = 0;
+    static crackdown::suppressed_vertices::Space space;
+    ctx.r3.u64 = space.For(uint32_t(ctx.lr), ctx.r5.u32, ctx.r6.u32, [](uint32_t bytes) {
+      return rex::system::kernel_state()->memory()->SystemHeapAlloc(bytes, 0x1000);
+    });
     return;
   }
   crackdown::CaptureDraw(ctx, base, true,

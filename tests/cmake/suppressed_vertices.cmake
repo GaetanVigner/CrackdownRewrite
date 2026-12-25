@@ -1,0 +1,1 @@
+crackdown_add_test(suppressed_vertices_tests SOURCES suppressed_vertices_tests.cpp)
