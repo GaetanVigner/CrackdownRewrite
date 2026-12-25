@@ -8,10 +8,10 @@ Setup: `--any360_render_scale=2 --any360_msaa_samples=4`, uncapped (`--crackdown
 own MSAA on the main scene to 1x, the host MSAA stays 4x). Route: "static HQ" (the HQ input script, the player standing
 in the agency hub). 5 counted launches an arm, alternating, 135 s each, compared over 70-130 s
 (`tools/frame_lows.py --after 70`). Each lot under its own `-Lane AB` ticket: lot R (Radeon iGPU, mask 0xF000, 4
-processors) then lot G (RTX, mask 0x0F00, 4 processors). No launch capped (every one GPU- or CPU-bound, none at 60 or
+threads) then lot G (RTX, 4 threads: mask 0x0F00, 2 cores + SMT). No launch capped (every one GPU- or CPU-bound, none at 60 or
 30), none DISTURBED. GPU ms a frame: Any360's "GPU per frame" line in the window.
 
-| Static HQ | R off | R on | G off | G on |
+| Static HQ | Radeon off | Radeon on | RTX, 4 threads (2 cores + SMT) off | RTX, 4 threads (2 cores + SMT) on |
 |---|---|---|---|---|
 | FPS mean | 8.0 | 15.3 | 106.6 | 211.8 |
 | 10% low | 7.8 | 15.2 | 96.4 | 178.1 |
@@ -23,9 +23,12 @@ processors) then lot G (RTX, mask 0x0F00, 4 processors). No launch capped (every
 | private memory mean | 2996 MB | 4420 MB | 3084 MB | 4235 MB |
 | 1% low target | 60 | 60 | 500 | 500 |
 
-Every arm is under its target. The Radeon is GPU-bound (125.6 / 66.4 ms of GPU work a frame). The RTX is CPU-bound on
-its 4 processors (232 / 342 % of a core, GPU at 75 / 57 %, 6.9 / 2.6 ms of GPU work a frame): with the single tile on,
+Every arm is under its target. The Radeon is GPU-bound (125.6 / 66.4 ms of GPU work a frame). The RTX, 4 threads (2 cores + SMT), is CPU-bound on
+them (232 / 342 % of a core, GPU at 75 / 57 %, 6.9 / 2.6 ms of GPU work a frame): with the single tile on,
 the GPU work alone would allow about 385 FPS. All off/on differences: z -6.65 (FPS, 10% and 1% lows).
+
+The small-machine reference is 2 logical threads + the Radeon (lane B, mask 0x5000), measured apart; the RTX on 4
+threads is not it.
 
 Captures (`shot-off.png`, `shot-on.png` a lot at 100 s, 2560x1440) are kept outside the repository. A "moving" route
 is being written; its series gets its own rows.
