@@ -73,6 +73,21 @@ Updated 2026-12-14, built and tested with Any360 0.1.810 (08b8b750). Every syste
 Library natives, 2026-12-24 (Any360 0.1.1204, f5b986a0): 16 more of Any360's natives bound (C runtime, the D3D command buffer and CreateTexture, XAudio's mix and XMA submit), checked in game with 0 different in 125,000,000 calls; the A/B is neutral on the GPU-bound Radeon and the XAudio mix costs 2.9x less. Evidence: [docs/perf/2026-12-24-ready-natives](docs/perf/2026-12-24-ready-natives/README.md).
 
 
+## What still runs on ReXGlue
+
+Offline audit, 2026-12-25, of the generated imports (248 system calls) against Any360 origin/main 9828b3cf:
+
+- **System calls.** With every group switched on (`--any360_sys_groups=...`, as above), 237 go to `any360::sys`: 227 through `system_exports.inc` and 10 through the graphics binding. The other 11 still run in ReXGlue's kernel. They all exist in `any360::sys`, but neither binding include binds them:
+  - video mode and display: `VdQueryVideoMode`, `XGetVideoMode`, `VdQueryVideoFlags`, `VdSetDisplayMode`, `VdGetCurrentDisplayInformation`, `VdGetCurrentDisplayGamma`;
+  - EDRAM and the GPU's clocks: `VdEnableDisableClockGating`, `VdIsHSIOTrainingSucceeded`, `VdRetrainEDRAM`, `VdRetrainEDRAMWorker`;
+  - `VdPersistDisplay`, which the graphics binding leaves to the runtime by design.
+
+  Any360's fn-handler item F95 covers these calls: a binding include the title opts into, with a test. None is missing from Any360 and none is online-only; the online calls are bound to Any360's stubs.
+- **Default.** The port does not call `SetDefaultSystemGroups`, so without `--any360_sys_groups` every system call, input included, stays on ReXGlue.
+- **Input.** The port gives ReXGlue's input system a shared assignment in `src/crackdown_app.h`, so every pad drives user 0: Crackdown polls user 0 only. With the input group on Any360, Any360 installs its per-player slots in place of that assignment, so a second pad becomes user 1 and does nothing in game. Any360 has no option for a one-player title yet; it is tracked in Any360's `docs/coverage/blockers.json`.
+- **Button glyphs.** The port's own overlay draws them (`src/glyph_overlay.cpp`, `src/font_atlas.cpp`): a rebuilt font atlas, glyph records swapped in guest memory, keyboard detection through ReXGlue's input capabilities. None of it goes through Any360's `GlyphPages`. Any360's `docs/GLYPHS.md` plans mechanism E (font glyph records) with Crackdown's adapter as its first user (phase 5), but it is not in Any360 yet.
+- **Base.** By design, the recompiled code's context and memory, the runtime's startup, its logging and cvars, its loader, threads and window.
+
 <!-- title_readme:stages begin e3f36ef7 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
