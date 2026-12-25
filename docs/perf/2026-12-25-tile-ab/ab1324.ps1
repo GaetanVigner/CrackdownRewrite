@@ -11,7 +11,7 @@
 # --any360_hitch_trace_ms=-HitchMs, reports in hitch-<arm>\) (--any360_gpu_screenshot, then the .go file) to shot-<arm>.png.
 param([Parameter(Mandatory)][ValidateSet('getdata', 'msaa', 'tile')][string]$Set,
       [int]$Runs = 5, [int]$Seconds = 135, [int]$WindowStart = 70, [int]$WindowEnd = 130, [int]$ShotAt = 100,
-      [ValidateSet('G', 'R')][string]$Lot = 'R', [switch]$NoShot, [switch]$ShotOnly, [switch]$HitchOnly, [int]$HitchMs = 50, [int]$MaxReplace = 2)
+      [ValidateSet('G', 'R')][string]$Lot = 'R', [switch]$NoShot, [switch]$ShotOnly, [switch]$HitchOnly, [int]$HitchMs = 50, [string]$ProfileArm = '', [int]$MaxReplace = 2)
 $ErrorActionPreference = 'Stop'
 . F:\Crackdown\tools\machine-lock.ps1
 . F:\Crackdown\scratch\ports-handler\run-slots.ps1
@@ -78,14 +78,18 @@ function Invoke-Launch([string]$v, [string]$tag, [string[]]$extra, [string]$file
             $newLog = Get-ChildItem $logs -Filter 'crackdown_*.log' | Where-Object { $cdLogsBefore -notcontains $_.Name } | Sort-Object LastWriteTime | Select-Object -Last 1
             $kept = Join-Path $out "$v-$tag-$($newLog.Name)"
             Copy-Item $newLog.FullName $kept
-            if ($script:disturbed -and $tag -notin 'shot', 'hitch') { "=== $v ($(Split-Path $kept -Leaf))" | Out-File $disturbedFile -Append -Encoding utf8 }
+            if ($script:disturbed -and $tag -notin 'shot', 'hitch', 'prof') { "=== $v ($(Split-Path $kept -Leaf))" | Out-File $disturbedFile -Append -Encoding utf8 }
             else { "=== $v ($(Split-Path $kept -Leaf))" | Out-File $file -Append -Encoding utf8 }
             $skip = (Select-String -Path $kept -Pattern 'host MSAA \d, render scale|single.tile|query_get_data|GetData' | Select-Object -First 2 | ForEach-Object Line) -join ' / '
             $m = (Select-String -Path $kept -Pattern 'allowed \(mask' | Select-Object -Last 1).Line
             # Cap check: the game's own frame rate (guest frames lines) sitting at 60 or 30 in most report periods.
             $fps = @(Select-String -Path $kept -Pattern 'guest frames: ([0-9.]+) FPS' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
             $capped = @($fps | Where-Object { [math]::Abs($_ - 60) -lt 1 -or [math]::Abs($_ - 30) -lt 0.5 }).Count
-            $capText = if ($fps.Count -and $capped * 2 -gt $fps.Count) { 'CAPPED' } else { 'not capped' }
+            $gpuMs = @(Select-String -Path $kept -Pattern 'GPU per frame: ([0-9.]+) ms running' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value } | Select-Object -Last 6)
+            $gpuAvg = if ($gpuMs.Count) { ($gpuMs | Measure-Object -Average).Average } else { 0 }
+            # A launch at 60 or 30 whose GPU work fills the frame (80 % of it or more) is GPU-bound, not capped.
+            $gpuBound = $fps.Count -and $gpuAvg -ge 0.8 * 1000 / $fps[-1]
+            $capText = if ($fps.Count -and $capped * 2 -gt $fps.Count -and -not $gpuBound) { 'CAPPED' } elseif ($fps.Count -and $capped * 2 -gt $fps.Count) { "GPU-bound at the cap's rate (GPU $('{0:N1}' -f $gpuAvg) ms a frame), not capped" } else { 'not capped' }
             if ($capText -eq 'CAPPED') { "=== $v ($(Split-Path $kept -Leaf)) CAPPED" | Out-File (Join-Path $out 'capped.txt') -Append -Encoding utf8 }
             Write-Step "$v $tag guest FPS periods: $(($fps | ForEach-Object { '{0:N1}' -f $_ }) -join ' '); $capText"
             $cap = (Select-String -Path $kept -Pattern 'present mode' | Select-Object -First 1).Line
@@ -107,12 +111,12 @@ function Invoke-Launch([string]$v, [string]$tag, [string[]]$extra, [string]$file
             while (-not ($slot = Enter-RunSlot -Title "crackdown ready-natives ab $v $tag")) { Start-Sleep 20 }
             try { & $job } finally { Exit-RunSlot $slot }
         }
-        if ($tag -in 'shot', 'hitch') { Invoke-WithMachineLock -Name "crackdown ab1324 $Set $tag $v" -Lot $Lot -ScriptBlock $slotted } else { & $slotted }
+        if ($tag -in 'shot', 'hitch', 'prof') { Invoke-WithMachineLock -Name "crackdown ab1324 $Set $tag $v" -Lot $Lot -ScriptBlock $slotted } else { & $slotted }
     } finally { }
 }
 
 Write-Step "set $Set; exe $(Get-Item (Join-Path $build 'crackdown.exe') | ForEach-Object LastWriteTime); $Runs an arm, $Seconds s, window $WindowStart-$WindowEnd s, mask $mask, $device, lot $Lot"
-if (-not $ShotOnly -and -not $HitchOnly) {
+if (-not $ShotOnly -and -not $HitchOnly -and -not $ProfileArm) {
 # The timed series starts only once F:\Crackdown\scratch\bind-ready-crackdown\timed.go exists (the lock order the Ports
 # handler sets: other sessions' checks ahead of it).
 $gate = 'F:\Crackdown\scratch\bind-ready-crackdown\timed.go'
@@ -141,7 +145,9 @@ Invoke-WithMachineLock -Lane AB -Name "crackdown ab1324 $Set timed series" -Scri
 }
 if ($script:stopped) { exit 2 }
 }
-if ($HitchOnly) {
+if ($ProfileArm) {
+    Invoke-Launch $ProfileArm 'prof' @('--any360_profile_seconds=40', '--any360_profile_after=70') $profRuns
+} elseif ($HitchOnly) {
     foreach ($v in $variants.Keys) {
         $hf = Join-Path $out "hitch-$v"; New-Item -ItemType Directory -Force $hf | Out-Null
         Invoke-Launch $v 'hitch' @("--any360_hitch_trace_ms=$HitchMs", "--any360_hitch_trace_folder=$hf") $profRuns
