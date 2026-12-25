@@ -26,10 +26,13 @@ on a single address the periodic report does not name. Last summary lines: `veri
 The first pair is DISTURBED (a Fable II run on the other lane took 11-21 s of CPU every 10 s, `procs.txt`); the second
 pair is clean.
 
-| Reverb 82A4DCF0, own time over 40 s | pair 1 (disturbed) | pair 2 (clean) |
+Time under the reverb 82A4DCF0 over 40 s (total: the function and the title functions it calls, 82A4C6B0, 82A4CE80,
+82A4CF50, 82A4D1E8, 82A4D700...; the native replaces them all, so its own time is its total):
+
+| | pair 1 (disturbed) | pair 2 (clean) |
 |---|---|---|
-| title's code (noreverb) | 934.7 ms | 553.2 ms |
+| title's code (noreverb), total | 1653.5 ms (own 934.7) | 1037.5 ms (own 553.2) |
 | Any360 XAudioI3dl2Reverb (skipexp) | 363.2 ms | 304.7 ms |
-| speed | 2.57x | 1.82x |
+| speed, total against total | 4.55x | 3.40x |
 
 The process 82A4F410's own route (RunI3dl2ProcessSlow) stays under 10 ms in every profile.
