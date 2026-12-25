@@ -10,7 +10,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace crackdown::pm4 {
 
@@ -68,6 +71,10 @@ class Scanner {
         record_indirect_(record_indirect),
         on_scissor_(on_scissor),
         on_literal_(on_literal) {}
+
+  // With a list, the scan leaves memory as it is and appends each write it would make (physical address, value); its
+  // own reads then see those writes.
+  void Record(std::vector<std::pair<uint32_t, uint32_t>>* writes) { writes_ = writes; }
 
   void Scan(uint32_t physical, uint32_t dwords, uint32_t depth) {
     if (!Plausible(physical, dwords)) {
@@ -141,12 +148,20 @@ class Scanner {
   uint8_t* Host(uint32_t physical) const { return memory_ + (physical & (size_ - 1)); }
 
   uint32_t Read(uint32_t physical) const {
+    if (writes_) {
+      if (const auto written = overlay_.find(physical); written != overlay_.end()) return written->second;
+    }
     uint32_t value;
     std::memcpy(&value, Host(physical), sizeof(value));
     return std::byteswap(value);
   }
 
   void Write(uint32_t physical, uint32_t value) {
+    if (writes_) {
+      writes_->emplace_back(physical, value);
+      overlay_[physical] = value;
+      return;
+    }
     value = std::byteswap(value);
     std::memcpy(Host(physical), &value, sizeof(value));
   }
@@ -190,6 +205,8 @@ class Scanner {
   uint32_t record_indirect_;
   ScissorNote on_scissor_;
   LiteralNote on_literal_;
+  std::vector<std::pair<uint32_t, uint32_t>>* writes_ = nullptr;
+  std::unordered_map<uint32_t, uint32_t> overlay_;
 };
 
 }  // namespace crackdown::pm4

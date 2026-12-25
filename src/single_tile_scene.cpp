@@ -33,10 +33,13 @@
 #include <algorithm>
 #include <atomic>
 #include <bit>
+#include <chrono>
 #include <cstdint>
 #include <cmath>
 #include <cstring>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #include <rex/cvar.h>
 #include <rex/hook.h>
@@ -55,6 +58,10 @@ REXCVAR_DEFINE_BOOL(crackdown_single_tile_scene, false, "Crackdown",
 REXCVAR_DEFINE_BOOL(crackdown_single_tile_fast_scan, true, "Crackdown",
                     "With crackdown_single_tile_scene: the command buffer scan tests only the one scissor register a "
                     "packet can hold and the shader literals by their bit range (src/pm4_scan.h), same patches");
+
+REXCVAR_DEFINE_BOOL(crackdown_single_tile_fast_scan_verify, false, "Crackdown",
+                    "With crackdown_single_tile_scene: each command buffer scan runs the fast scan without writing, then "
+                    "the scan as first written for real, and compares their writes, counts and scanned segments");
 
 namespace crackdown {
 namespace {
@@ -256,6 +263,59 @@ void Latch(uint8_t* base, const char* first) {
 
 }  // namespace
 
+namespace {
+struct FastScanVerify {
+  uint64_t scans = 0, different = 0, writes = 0, scissors = 0, literals = 0;
+  uint32_t logged = 0;
+  std::chrono::steady_clock::time_point last_report = std::chrono::steady_clock::now();
+};
+FastScanVerify g_fast_scan_verify;
+
+void VerifyFastScan(uint32_t physical, uint32_t dwords) {
+  uint8_t* const memory = rex::system::kernel_state()->memory()->physical_membase();
+  std::unordered_set<uint32_t> fast_segments = g_scanned_segments;
+  pm4::Counters fast_counts{g_patched_scissors, g_patched_literals};
+  std::vector<std::pair<uint32_t, uint32_t>> fast_writes;
+  pm4::Scanner<true> fast(memory, kPhysicalSize, fast_segments, fast_counts, any360::xdk::record::kOpcode,
+                          any360::xdk::record::kIndirect);
+  fast.Record(&fast_writes);
+  fast.Scan(physical, dwords, 0);
+  const uint32_t scissors_before = g_patched_scissors, literals_before = g_patched_literals;
+  ScanPm4(physical, dwords, 0);
+  FastScanVerify& v = g_fast_scan_verify;
+  ++v.scans;
+  v.writes += fast_writes.size();
+  v.scissors += g_patched_scissors - scissors_before;
+  v.literals += g_patched_literals - literals_before;
+  uint32_t missing = 0, first_missing = 0;
+  for (const auto& [at, value] : fast_writes) {
+    uint32_t word;
+    std::memcpy(&word, memory + (at & (kPhysicalSize - 1)), sizeof(word));
+    if (std::byteswap(word) != value && missing++ == 0) first_missing = at;
+  }
+  const bool same = missing == 0 && fast_counts.scissors == g_patched_scissors &&
+                    fast_counts.literals == g_patched_literals && fast_segments == g_scanned_segments;
+  if (!same) {
+    ++v.different;
+    if (v.logged++ < 8) {
+      REXLOG_WARN(
+          "[SINGLE_TILE] fast scan differs at scan {} (physical {:08X}, {} dwords): fast {} writes, {} not made by the "
+          "first scan (first {:08X}); scissors {} / {}, literals {} / {}, segments {} / {}",
+          v.scans, physical, dwords, fast_writes.size(), missing, first_missing, fast_counts.scissors,
+          g_patched_scissors, fast_counts.literals, g_patched_literals, fast_segments.size(),
+          g_scanned_segments.size());
+    }
+  }
+  const auto now = std::chrono::steady_clock::now();
+  if (now - v.last_report >= std::chrono::seconds(10)) {
+    v.last_report = now;
+    REXLOG_INFO("[SINGLE_TILE] fast scan verify: {} scans compared, {} different; {} writes compared ({} scissors, {} "
+                "literals by the first scan)",
+                v.scans, v.different, v.writes, v.scissors, v.literals);
+  }
+}
+}  // namespace
+
 void SingleTileCommandBuffer(uint8_t* base, uint32_t device, uint32_t pre, uint32_t segment_end) {
   if (!Enabled()) {
     return;
@@ -268,6 +328,10 @@ void SingleTileCommandBuffer(uint8_t* base, uint32_t device, uint32_t pre, uint3
   if (loads != g_scanned_loads) {
     g_scanned_loads = loads;
     g_scanned_segments.clear();
+  }
+  if (REXCVAR_GET(crackdown_single_tile_fast_scan_verify)) {
+    VerifyFastScan(PhysicalAddress(pre + 4), (post - pre) / 4);
+    return;
   }
   if (REXCVAR_GET(crackdown_single_tile_fast_scan)) {
     pm4::Counters counts{g_patched_scissors, g_patched_literals};
