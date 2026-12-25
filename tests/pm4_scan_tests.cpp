@@ -3,6 +3,7 @@
 #include <cstring>
 #include <random>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "check.h"
@@ -149,6 +150,40 @@ void TestFastMatchesReference() {
   }
 }
 
+// Record mode (the in-game verify's fast scan): memory untouched, and its writes applied give the reference's memory.
+void TestRecordMatchesReference() {
+  uint32_t recorded = 0;
+  for (uint32_t seed = 1; seed <= 400; ++seed) {
+    std::mt19937 rng(seed);
+    std::vector<uint8_t> memory(kMemory);
+    const std::vector<uint32_t> segments = {0x20000, 0x30000, 0x40000, 0x50000, 0x50004, 0xFFFF0, 0x60002};
+    for (uint32_t s : segments) WriteStream(memory, rng, s & ~3u, 128, segments, 0x80000);
+    WriteStream(memory, rng, 0x10000, 2048, segments, 0x80000);
+    FillLiterals(memory, rng, 0x80000, 128);
+
+    std::vector<uint8_t> reference_memory = memory, fast_memory = memory;
+    std::unordered_set<uint32_t> reference_scanned, fast_scanned;
+    Counters reference_counts, fast_counts;
+    const uint32_t dwords = 1 + rng() % 2048;
+    Scanner<false>(reference_memory.data(), kMemory, reference_scanned, reference_counts, kRecordOpcode,
+                   kRecordIndirect)
+        .Scan(0x10000, dwords, 0);
+    std::vector<std::pair<uint32_t, uint32_t>> writes;
+    Scanner<true> fast(fast_memory.data(), kMemory, fast_scanned, fast_counts, kRecordOpcode, kRecordIndirect);
+    fast.Record(&writes);
+    fast.Scan(0x10000, dwords, 0);
+    CHECK(fast_memory == memory);
+    CHECK(writes.size() == reference_counts.scissors + reference_counts.literals);
+    for (const auto& [at, value] : writes) Put(fast_memory, at, value);
+    CHECK(fast_memory == reference_memory);
+    CHECK(reference_scanned == fast_scanned);
+    CHECK(reference_counts.scissors == fast_counts.scissors);
+    CHECK(reference_counts.literals == fast_counts.literals);
+    recorded += uint32_t(writes.size());
+  }
+  CHECK(recorded > 0);
+}
+
 void TestPatches() {
   std::vector<uint8_t> memory(kMemory);
   // type 0 from 0x2080, three registers: the third is the window scissor.
@@ -180,6 +215,7 @@ void TestPatches() {
 int main() {
   TestPatches();
   TestFastMatchesReference();
+  TestRecordMatchesReference();
   TestTexelSizeBits();
   return check::Finish("pm4_scan_tests");
 }
