@@ -47,10 +47,14 @@
 #include "guest_memory.h"
 #include "guest_hooks.h"
 #include "hle_capture.h"
+#include "pm4_scan.h"
 
 REXCVAR_DEFINE_BOOL(crackdown_single_tile_scene, false, "Crackdown",
                     "Experimental: render the main scene at 1x MSAA in one predicated tile instead of two 2x MSAA "
                     "tiles; read once, when the scene render targets are first created");
+REXCVAR_DEFINE_BOOL(crackdown_single_tile_fast_scan, false, "Crackdown",
+                    "With crackdown_single_tile_scene: the command buffer scan tests only the one scissor register a "
+                    "packet can hold and the shader literals by their bit range (src/pm4_scan.h), same patches");
 
 namespace crackdown {
 namespace {
@@ -223,6 +227,18 @@ void ScanPm4(uint32_t physical, uint32_t dwords, uint32_t depth) {
   }
 }
 
+void NoteScissors(uint32_t total, size_t segments) {
+  if (total == 1 || total == 100 || total == 1000) {
+    REXLOG_INFO("[SINGLE_TILE] {} command buffer scissors set to 1280x720 ({} segments scanned)", total, segments);
+  }
+}
+
+void NoteLiteralAt(uint32_t physical, uint32_t total) {
+  if (total <= 4 || total == 100) {
+    REXLOG_INFO("[SINGLE_TILE] shader literal 1/484 at physical {:08X} set to 1/720 ({} so far)", physical, total);
+  }
+}
+
 // A float within 0.3% of 1/484 (the two-tile scene height).
 bool IsTileTexelSize(uint32_t bits) {
   const float value = std::bit_cast<float>(bits);
@@ -252,6 +268,16 @@ void SingleTileCommandBuffer(uint8_t* base, uint32_t device, uint32_t pre, uint3
   if (loads != g_scanned_loads) {
     g_scanned_loads = loads;
     g_scanned_segments.clear();
+  }
+  if (REXCVAR_GET(crackdown_single_tile_fast_scan)) {
+    pm4::Counters counts{g_patched_scissors, g_patched_literals};
+    pm4::Scanner<true>(rex::system::kernel_state()->memory()->physical_membase(), kPhysicalSize, g_scanned_segments,
+                       counts, any360::xdk::record::kOpcode, any360::xdk::record::kIndirect, NoteScissors,
+                       NoteLiteralAt)
+        .Scan(PhysicalAddress(pre + 4), (post - pre) / 4, 0);
+    g_patched_scissors = counts.scissors;
+    g_patched_literals = counts.literals;
+    return;
   }
   ScanPm4(PhysicalAddress(pre + 4), (post - pre) / 4, 0);
 }
