@@ -2,7 +2,7 @@
 <img src="docs/icon.png" alt="Crackdown icon" width="128" height="128" align="right"/>
 
 <!-- title_readme:icon end -->
-<!-- title_readme:header begin 6cf24cd5 -->
+<!-- title_readme:header begin 38e547fc -->
 # Crackdown (Xbox 360) — native PC recompilation (static recomp) on Any360
 
 **Crackdown on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [saulob's PC port](https://github.com/saulob/crackdown-xbox360-recompiled) (offline achievements, 4K and ultrawide, keyboard and mouse).
@@ -62,13 +62,15 @@ Frame rate uncapped, the same route every launch (title screen to Pacific City b
 
 | | Where it stands |
 |---|---|
-| **System calls** | 248 of 248 on `any360::sys` (opt-in) |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features (opt-in) |
+| **System calls** | 0 of 248 on `any360::sys`, 234 more opt-in (behind a flag, ReXGlue answers them by default), 11 more in Any360 but not bound yet (ReXGlue answers them), 3 stubs |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in: ReXGlue's GPU by default) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 278 of 29,344 functions rewritten in C++ (0.9%), 29 more verified against the original |
+| **Game code** | 277 of 29,069 functions rewritten in C++ (1.0%), 28 more verified against the original |
 
-Updated 2026-12-14, built and tested with Any360 0.1.810 (08b8b750). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-25, built and tested with Any360 0.1.1412 (fd6edb02). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
+
+Any360 system groups / GPU are opt-in by flag; ReXGlue by default (`--any360_gpu=true --any360_sys_groups=all` for Any360). The switch to Any360 by default is being measured.
 
 Library natives, 2026-12-24 (Any360 0.1.1204, f5b986a0): 16 more of Any360's natives bound (C runtime, the D3D command buffer and CreateTexture, XAudio's mix and XMA submit), checked in game with 0 different in 125,000,000 calls; the A/B is neutral on the GPU-bound Radeon and the XAudio mix costs 2.9x less. Evidence: [docs/perf/2026-12-24-ready-natives](docs/perf/2026-12-24-ready-natives/README.md).
 
@@ -88,13 +90,13 @@ Offline audit, 2026-12-25, of the generated imports (248 system calls) against A
 - **Button glyphs.** The port's own overlay draws them (`src/glyph_overlay.cpp`, `src/font_atlas.cpp`): a rebuilt font atlas, glyph records swapped in guest memory, keyboard detection through ReXGlue's input capabilities. None of it goes through Any360's `GlyphPages`. Any360's `docs/GLYPHS.md` plans mechanism E (font glyph records) with Crackdown's adapter as its first user (phase 5), but it is not in Any360 yet.
 - **Base.** By design, the recompiled code's context and memory, the runtime's startup, its logging and cvars, its loader, threads and window.
 
-<!-- title_readme:stages begin e3f36ef7 -->
+<!-- title_readme:stages begin bb228128 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
 |---|---|---|
 | Recompiled | ReXGlue's runtime: emulated kernel, emulated GPU | the whole game plays, as upstream's port does |
-| System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; no call reaches ReXGlue's kernel then |
+| System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, opt-in on `main`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; no call of these groups reaches ReXGlue's kernel then |
 | Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | opt-in on `main`: `--any360_gpu=true` (resolution scale, host MSAA, pipeline cache); 160-220 FPS at 1440p with 4x MSAA in the city on an RTX 5070 Ti |
 | Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | five memory functions (`memcpy`, its forward copy, `memmove`, `memset`, the vector copy), compared with the game's own code on every call in game (21 M calls in the city for the first three) |
 | Game code | C++ rewritten function by function, checked against the recompiled original | the first functions rewritten and verified in a sandbox (the count is in the table above) |
@@ -102,7 +104,7 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).
 
 <!-- title_readme:stages end -->
-<!-- title_readme:built-on begin c2f0dd33 -->
+<!-- title_readme:built-on begin cd9e764d -->
 ## Built on
 
 - **[Any360](https://github.com/GaetanVigner/Any360)**, the runtime: a system layer, a Vulkan renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next.
@@ -120,6 +122,11 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 - [Mirror's Edge](https://github.com/GaetanVigner/MirrorsEdgeRewrite)
 - [WWE SmackDown vs. Raw 2009](https://github.com/GaetanVigner/SvR2009Rewrite)
 - [Split/Second](https://github.com/GaetanVigner/SplitSecondRewrite)
+- [Far Cry 3](https://github.com/GaetanVigner/FarCry3Rewrite)
+- [Forza Motorsport 2](https://github.com/GaetanVigner/Forza2Rewrite)
+- [Fable II](https://github.com/GaetanVigner/Fable2Rewrite)
+- [Grand Theft Auto IV](https://github.com/GaetanVigner/GTA4Rewrite)
+- [Burnout Paradise](https://github.com/GaetanVigner/BurnoutParadiseRewrite)
 
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
@@ -138,7 +145,7 @@ crackdown.exe --any360_gpu=true --any360_sys_groups=stateless,files,objects,thre
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 
 <!-- title_readme:running end -->
-<!-- title_readme:building begin 6f4c880c -->
+<!-- title_readme:building begin 1c76478f -->
 ## Building it yourself
 
 Windows, Visual Studio 2022 with the C++ and Clang tools: `tools\build.ps1` builds `build\crackdown.exe`, as upstream's port does ([saulob's repository](https://github.com/saulob/crackdown-xbox360-recompiled) has upstream's page: installing, hotkeys, features, known issues). The build needs an [Any360](https://github.com/GaetanVigner/Any360) checkout next to this repository (`../any360`, or `-DCRACKDOWN_ANY360_DIR=<path>`).
@@ -152,7 +159,7 @@ Besides Any360 under the game, this repository works on **a renderer that knows 
 [![Native renderer progress](docs/progress/renderer/progress.svg)](docs/progress/renderer/PROGRESS.md)
 
 <!-- title_readme:fork end -->
-<!-- title_readme:credits begin 04225f62 -->
+<!-- title_readme:credits begin 33118a9c -->
 ## Credits
 
 - Crackdown by Realtime Worlds, published by Microsoft Game Studios (2007).
