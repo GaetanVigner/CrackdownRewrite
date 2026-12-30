@@ -1,0 +1,8 @@
+# Every image in this repository and where it comes from (Any360 tools/official_assets.py --repo <checkout>).
+# One line a pattern: <glob><TAB><origin>. Never an image extracted from the game's disc or executable (its icon,
+# achievement icons, dashboard art): the game's icon is read from the player's own disc at run time.
+docs/*-any360.jpg	screenshots rendered by the port on Any360
+docs/perf/*	captures rendered by the port on Any360 (perf archives)
+docs/screenshots/*	screenshots rendered by the port on Any360
+packaging/glyphs/*	button glyphs drawn from packaging/glyphs/svg (tools/make-button-glyphs.py)
+packaging/icons/*	app icon made from an SVG Repo icon (packaging/icons/app-icon.svg, tools/make-app-icon.py)
