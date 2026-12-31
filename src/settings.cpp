@@ -21,7 +21,7 @@
 
 REXCVAR_DEFINE_INT32(crackdown_frame_rate, 60, "Crackdown",
                      "Frame rate: 30 (the console's), 60, 90, 120, 144, 165, 240, or 0 for unlimited; other values "
-                     "use 60");
+                     "use 60. Co-op and system link run at 30");
 REXCVAR_DEFINE_STRING(crackdown_window_tag, "", "Crackdown",
                       "Text shown in brackets in the window title, to tell several running copies apart (not saved)");
 REXCVAR_DEFINE_BOOL(crackdown_show_render_resolution, false, "Crackdown",
