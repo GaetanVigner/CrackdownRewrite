@@ -28,10 +28,13 @@ constexpr uint32_t kDelay = 1;  // sync object +8
 
 // One frame of one peer: the title's sync step, its own tick update (only with the fixed step on), then the port's
 // top-up of the logical tick from the frame's length in 1/30 s steps.
-void Frame(Peer& self, Peer& other, int chosen_rate, bool lockstep_fix, double original_steps) {
-  const int rate = lockstep_fix ? SessionFrameRate(chosen_rate, true) : chosen_rate;
+// `session_at_start` is what the port saw when the frame began; with the fix the top-up reads the session again.
+void Frame(Peer& self, Peer& other, int chosen_rate, bool lockstep_fix, double original_steps,
+           bool session_at_start = true) {
+  const bool frame_lockstep = lockstep_fix && session_at_start;
+  const int rate = SessionFrameRate(chosen_rate, frame_lockstep);
   const bool fixed_step = rate == kOriginalFrameRate;
-  const double steps = lockstep_fix ? FixedFrameStep(kOriginalFrameRate).original_steps : original_steps;
+  const double steps = frame_lockstep ? FixedFrameStep(kOriginalFrameRate).original_steps : original_steps;
 
   self.suspended = false;
   if (!self.sent && self.send) {
@@ -119,6 +122,43 @@ void TestFixWithLongFramesAtEveryRate() {
   }
 }
 
+// The session appears while a frame three steps long runs: the frame began at 60 without it, its top-up sees it.
+void TestSessionCreatedMidFrame() {
+  for (const bool fix : {false, true}) {
+    Peer host, join;
+    Frame(host, join, 60, fix, 3.0, false);
+    Frame(join, host, 60, fix, 3.0, false);
+    for (int i = 0; i < 300; ++i) {
+      Frame(host, join, 60, fix, 0.5);
+      Frame(join, host, 60, fix, 0.5);
+    }
+    bool in_order = true;
+    for (size_t i = 0; i < host.sent_order.size(); ++i) {
+      in_order = in_order && host.sent_order[i] == i;
+    }
+    for (size_t i = 0; i < join.sent_order.size(); ++i) {
+      in_order = in_order && join.sent_order[i] == i;
+    }
+    CHECK(in_order == fix);
+    if (fix) {
+      CHECK(host.sent_order.size() >= 290 && join.sent_order.size() >= 290);
+    }
+  }
+}
+
+// Back to a host-paced rate after a session: the first frame steps one period, however long the session lasted.
+void TestPacerAfterSession() {
+  constexpr int64_t kSecond = 1'000'000'000;
+  FramePacer pacer;
+  pacer.Next(120, 0);
+  pacer.Next(120, kSecond / 120);
+  const FramePacer::Frame stale = FramePacer(pacer).Next(120, 600 * kSecond);
+  CHECK(stale.step.seconds > 1.0 / 120.0 + 1e-9);
+  pacer.Reset();
+  const FramePacer::Frame fresh = pacer.Next(120, 600 * kSecond);
+  CHECK(fresh.step.seconds == FixedFrameStep(120).seconds && fresh.release_ns == 600 * kSecond);
+}
+
 void TestSessionRate() {
   for (const int rate : kFrameRates) {
     CHECK(SessionFrameRate(rate, true) == kOriginalFrameRate);
@@ -129,6 +169,8 @@ void TestSessionRate() {
 void TestTopUp() {
   double fraction = 0.75;
   CHECK(LogicalTickTopUp(fraction, 2.0, 1, true) == 0 && fraction == 0.0);
+  fraction = 0.5;
+  CHECK(LogicalTickTopUp(fraction, 3.0, 0, true) == 1 && fraction == 0.0);
   fraction = 0.0;
   CHECK(LogicalTickTopUp(fraction, 2.0, 1, false) == 1 && fraction == 0.0);
   fraction = 0.0;
@@ -146,5 +188,7 @@ int main() {
   TestWithoutFixReproducesP23();
   TestFixKeepsBothInStep();
   TestFixWithLongFramesAtEveryRate();
+  TestSessionCreatedMidFrame();
+  TestPacerAfterSession();
   return check::Finish("lockstep_pacing_tests");
 }

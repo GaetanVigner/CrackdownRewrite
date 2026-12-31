@@ -207,6 +207,7 @@ void BeginFrame(int rate) {
   if (g_lockstep) {
     g_console_last_ns = now;
     g_console_rate = 0;
+    g_pacer.Reset();
     g_step = crackdown::FixedFrameStep(crackdown::kOriginalFrameRate);
   } else if (crackdown::HostPacedFrameRate(rate)) {
     const crackdown::FramePacer::Frame frame = g_pacer.Next(rate, now);
@@ -227,8 +228,9 @@ void BeginFrame(int rate) {
 // that up to the compensated step so a missed frame's extra elapsed time still reaches it, without double-counting
 // what the original already added. The fraction never goes negative: a tick already granted is never clawed back.
 void SyncLogicalTick(uint8_t* base, uint32_t timing, uint32_t applied) {
+  const bool lockstep = g_lockstep || LoadBE32(base, crackdown::Layout().coop_session) != 0;
   if (const uint32_t whole =
-          crackdown::LogicalTickTopUp(g_logical_tick_fraction, g_step.original_steps, applied, g_lockstep)) {
+          crackdown::LogicalTickTopUp(g_logical_tick_fraction, g_step.original_steps, applied, lockstep)) {
     StoreBE32(base, timing + kLogicalTickOffset, LoadBE32(base, timing + kLogicalTickOffset) + whole);
   }
 }

@@ -128,11 +128,12 @@ constexpr int SessionFrameRate(int chosen, bool lockstep) {
 }
 
 // Whole 1/30 s steps added to the title's logical tick after the `applied` ones the title added itself this frame.
-// In a co-op or system link session none are added and the carried fraction is dropped.
+// In a co-op or system link session the tick moves exactly one step an update, as with the title's fixed step, and
+// the carried fraction is dropped.
 constexpr uint32_t LogicalTickTopUp(double& fraction, double original_steps, uint32_t applied, bool lockstep) {
   if (lockstep) {
     fraction = 0.0;
-    return 0;
+    return applied == 0 ? 1 : 0;
   }
   fraction = std::max(0.0, fraction + original_steps - double(applied));
   return TakeWhole(fraction);
@@ -214,6 +215,9 @@ class FramePacer {
     int64_t release_ns;  // wait until this time before running the frame
     FrameStep step;
   };
+
+  // The next frame starts a new grid with one period's step, as the first one does.
+  void Reset() { started_ = false; }
 
   Frame Next(int rate, int64_t now_ns) {
     if (rate != rate_ || !started_) {
