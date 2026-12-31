@@ -1,0 +1,1 @@
+crackdown_add_test(lockstep_pacing_tests SOURCES lockstep_pacing_tests.cpp)

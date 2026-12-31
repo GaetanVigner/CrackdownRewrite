@@ -122,6 +122,22 @@ constexpr uint32_t TakeWhole(double& total) {
   return whole;
 }
 
+// The rate a frame runs at: a co-op or system link session runs at the title's own 30, whatever rate is chosen.
+constexpr int SessionFrameRate(int chosen, bool lockstep) {
+  return lockstep ? kOriginalFrameRate : chosen;
+}
+
+// Whole 1/30 s steps added to the title's logical tick after the `applied` ones the title added itself this frame.
+// In a co-op or system link session none are added and the carried fraction is dropped.
+constexpr uint32_t LogicalTickTopUp(double& fraction, double original_steps, uint32_t applied, bool lockstep) {
+  if (lockstep) {
+    fraction = 0.0;
+    return 0;
+  }
+  fraction = std::max(0.0, fraction + original_steps - double(applied));
+  return TakeWhole(fraction);
+}
+
 // A per-update increment the title sized for its 1/30 s step, scaled to the update's length in those steps.
 constexpr float ScalePerOriginalStep(float per_step, double steps) {
   return steps > 0.0 ? float(double(per_step) * steps) : per_step;
