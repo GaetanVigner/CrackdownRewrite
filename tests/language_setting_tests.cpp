@@ -60,6 +60,50 @@ void TestLabels() {
   CHECK(std::string_view(LanguageFor("ja-JP").label) == "Japanese");
 }
 
+constexpr auto kAllFiles = [](std::string_view) { return true; };
+constexpr auto kNoFiles = [](std::string_view) { return false; };
+
+void TestUnsetLanguageKeepsTheGuestIndex() {
+  for (auto has_files : {+kAllFiles, +kNoFiles}) {
+    const LanguageDecision disc = DecideLanguage(false, "en-US", false, has_files);
+    CHECK(disc.language == nullptr);
+    CHECK(disc.reason == LanguageReason::kGuestChoice);
+    const LanguageDecision console = DecideLanguage(false, "en-US", true, has_files);
+    CHECK(console.language == &kGameLanguages[0]);
+    CHECK(console.reason == LanguageReason::kDefault);
+  }
+}
+
+void TestPlayerLanguageAppliesToEveryCaller() {
+  for (bool console_path : {false, true}) {
+    for (const GameLanguage& language : kGameLanguages) {
+      const LanguageDecision decision = DecideLanguage(true, language.key, console_path, kAllFiles);
+      CHECK(decision.language == &language);
+      CHECK(decision.reason == LanguageReason::kPlayerChoice);
+    }
+  }
+}
+
+void TestUnusablePlayerLanguageKeepsTheGuestIndex() {
+  for (bool console_path : {false, true}) {
+    const LanguageDecision unknown = DecideLanguage(true, "xx-XX", console_path, kAllFiles);
+    CHECK(unknown.language == nullptr);
+    CHECK(unknown.reason == LanguageReason::kUnknown);
+    const LanguageDecision missing = DecideLanguage(true, "fr-FR", console_path, kNoFiles);
+    CHECK(missing.language == nullptr);
+    CHECK(missing.reason == LanguageReason::kMissingFiles);
+  }
+}
+
+void TestFilesAreAskedForTheChosenLocale() {
+  std::string asked;
+  DecideLanguage(true, "es-LA", false, [&](std::string_view key) {
+    asked = key;
+    return true;
+  });
+  CHECK(asked == "es-LA");
+}
+
 void TestSettingsFileWithAndWithoutTheKey() {
   check::TempDir dir;
   const auto file = dir.path() / "settings.toml";
@@ -89,6 +133,10 @@ int main() {
   TestLanguagesAreTheDiscLocalesWithVoices();
   TestMappingToTitleLocaleTable();
   TestLabels();
+  TestUnsetLanguageKeepsTheGuestIndex();
+  TestPlayerLanguageAppliesToEveryCaller();
+  TestUnusablePlayerLanguageKeepsTheGuestIndex();
+  TestFilesAreAskedForTheChosenLocale();
   TestSettingsFileWithAndWithoutTheKey();
   return check::Finish("language_setting_tests");
 }

@@ -25,14 +25,54 @@ inline constexpr GameLanguage kGameLanguages[] = {
     {"ja-JP", "Japanese", 9},
 };
 
-// An unknown value selects English.
-constexpr const GameLanguage& LanguageFor(std::string_view key) {
+// Null for a value that names no language.
+constexpr const GameLanguage* FindLanguage(std::string_view key) {
   for (const GameLanguage& language : kGameLanguages) {
     if (key == language.key) {
-      return language;
+      return &language;
     }
   }
-  return kGameLanguages[0];
+  return nullptr;
+}
+
+// An unknown value selects English.
+constexpr const GameLanguage& LanguageFor(std::string_view key) {
+  const GameLanguage* language = FindLanguage(key);
+  return language ? *language : kGameLanguages[0];
+}
+
+enum class LanguageReason {
+  kGuestChoice,   // Not set by the player: the guest keeps its own index.
+  kDefault,       // Not set by the player, console language path: the cvar's default.
+  kPlayerChoice,  // Set by the player.
+  kUnknown,       // Set by the player to a value that names no language.
+  kMissingFiles,  // Set by the player to a language whose Local folder is absent.
+};
+
+struct LanguageDecision {
+  const GameLanguage* language;  // Null: leave the guest's index alone.
+  LanguageReason reason;
+};
+
+// A value the player set applies to every caller; otherwise only the console language path is substituted.
+// has_files takes a locale key and is asked only for a known language the player set.
+template <typename HasFiles>
+constexpr LanguageDecision DecideLanguage(bool set_by_player, std::string_view value, bool console_path,
+                                          HasFiles&& has_files) {
+  if (!set_by_player) {
+    if (console_path) {
+      return {&LanguageFor(value), LanguageReason::kDefault};
+    }
+    return {nullptr, LanguageReason::kGuestChoice};
+  }
+  const GameLanguage* language = FindLanguage(value);
+  if (!language) {
+    return {nullptr, LanguageReason::kUnknown};
+  }
+  if (!has_files(language->key)) {
+    return {nullptr, LanguageReason::kMissingFiles};
+  }
+  return {language, LanguageReason::kPlayerChoice};
 }
 
 }  // namespace crackdown
