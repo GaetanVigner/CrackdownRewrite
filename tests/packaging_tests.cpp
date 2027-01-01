@@ -112,7 +112,11 @@ void TestWindowsPackageCarriesOneExecutable() {
   const std::string script = Read("tools/package-release.ps1");
   CHECK(Has(script, "$RequiredRootFiles = @('crackdown.exe', 'rexruntime.dll'"));
   CHECK(Has(script, "$ForbiddenNames = @('crackdown_tu6.exe', 'save-versions',"));
-  CHECK(Has(script, "'.switch-*')"));
+  // Interrupted save switches leave .switch-* folders: the pattern is in the forbidden list, at any position.
+  const size_t patterns = script.find("$ForbiddenPatterns = @(");
+  CHECK(patterns != std::string::npos);
+  CHECK(patterns != std::string::npos &&
+        Has(script.substr(patterns, script.find(')', patterns) - patterns), "'.switch-*'"));
   CHECK(Has(Read("tools/test-release-check.ps1"), "'save snapshots'"));
   CHECK(Has(script, "foreach ($leaf in @('crackdown.exe', 'rexruntime.dll'"));
   CHECK(!Has(script, "Copy-Item (Join-Path $ReleaseBuild 'crackdown_tu6.exe')"));

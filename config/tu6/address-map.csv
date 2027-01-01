@@ -506,3 +506,41 @@ fn-base,decomp constructor of a colour pair,82AB2FF0,,,,,,base only: native tran
 fn-base,decomp ten global triples set to (-7; -6; -6) (second),82B12560,,,,,,base only: native translation (src/decomp; proven equal to the recompiled function by decomp_io_tests); no Title Update 6 target yet
 fn-base,decomp ten global triples set to (-7; -6; -6) (third),82B12638,,,,,,base only: native translation (src/decomp; proven equal to the recompiled function by decomp_io_tests); no Title Update 6 target yet
 fn-base,decomp ten global triples set to (-7; -6; -6) (fourth),82B12710,,,,,,base only: native translation (src/decomp; proven equal to the recompiled function by decomp_io_tests); no Title Update 6 target yet
+fn-base,crt forward copy,82ABE3B0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xdk vector copy,827427F0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xdk vector fill,82742E80,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt sin,82AB6010,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt cos,82AB60E0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt asin,82AB66E8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt atan2,82AB64C0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt pow,82AB57F8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt wcslen,82AB61B8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt strchr,82AB9380,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt strrchr,82ABA4F0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt strncmp,82AB9440,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt strncpy,82AB6918,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt strncat,82AB97F8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt wcscpy,82ABBCE8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt wcsncpy,82AB9DE0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt tolower,82ABA9D8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt wcscmp,82AB9D98,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt isnan,82AB9C38,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt toupper,82AB6A08,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt get exponent,82AC4458,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt set exponent,82AC4430,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt stricmp,82ABD120,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt strstr,82AB93C0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,crt mbtowc,82AB5268,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xaudio mix ramp,82A4B6A0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xaudio fill 256,82A59450,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xaudio fill 512,82A59318,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xaudio fill 1024,82A594B8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xaudio fill 2048,82A593E8,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,xaudio fill 4096,82A59520,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,d3d dirty constants,826C5EA0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,d3d dirty words,826C5B00,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,d3d set shader constants,826B2F68,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,d3d query GetData,826C0D38,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,zlib inflate fast,82A88378,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,png read filter row,82A7F5D0,,,,,,base only: host native (src/crt_native.cpp); no Title Update 6 target yet
+fn-base,billboard sprites,825BB3B8,,,,,,base only: billboard sprite native (src/billboard_sprites.cpp); no Title Update 6 target yet

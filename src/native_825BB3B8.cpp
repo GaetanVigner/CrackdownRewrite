@@ -27,6 +27,7 @@
 // crackdown_guest_pch.h: the guest names below are the base guest's.
 #include "crackdown_pch.h"
 
+#include "guest_layout.h"
 #include "native_825BB3B8.h"
 
 #include <bit>
@@ -64,7 +65,7 @@ enum Cov {
 constexpr uint32_t kDevicePtr = 0x82D07F9C;   // lis -32048 / addi 32664, +4
 constexpr uint32_t kStatePtr = 0x82DE4044;    // lis -32034, +16452
 constexpr uint32_t kOne = 0x820722CC;         // lis -32249, +8924 - 16 (and the helpers' +8908)
-constexpr uint32_t kF18 = 0x820722DC;         // lis -32249, +8924
+constexpr uint32_t kF18 = crackdown::kLayoutBase.orb_unset_pan;  // lis +8924: shared float literal, base only
 constexpr uint32_t kF19 = 0x820ED464;         // lis -32241, -11164
 constexpr uint32_t kMatIndex = 0x82BA9060;    // lis -32069, -28576
 constexpr uint32_t kDefaultMatrix = 0x82C3E430;  // lis -32060, -7120 (r18)
