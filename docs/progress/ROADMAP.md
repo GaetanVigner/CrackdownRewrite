@@ -158,3 +158,5 @@ Order of work: symbol recovery and library recognition first (they shrink this l
 
 - Single-tile scene (experimental): a shadow ghost is left at some spots.
 - Keyboard and mouse through `any360::sys` input are not checked (gamepad and vibration are).
+- The licence repair of an installed DLC pack is covered by unit tests and a planted header only: not run with a real Four-Play package.
+- The chosen language on a disc that ships `language.ini` is not checked in game (no such disc here).
