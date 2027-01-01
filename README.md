@@ -164,6 +164,17 @@ Besides Any360 under the game, this repository works on **a renderer that knows 
 - [Any360](https://github.com/GaetanVigner/Any360) for the system layer, the renderer and the native library functions.
 
 <!-- title_readme:credits end -->
+## Thanks and contributors
+
+This port stands on [saulob](https://github.com/saulob)'s [saulob/crackdown-xbox360-recompiled](https://github.com/saulob/crackdown-xbox360-recompiled): the PC port itself, and the later fixes being rewritten here.
+
+- [DyllanM](https://github.com/DyllanM) (dyllanm): fixes for the ragdoll crash and the slope speed build-up, and the GPU command processor performance work (ThinLTO, constant state, per-draw bookkeeping, profile-guided optimization).
+- [trevorcarr](https://github.com/trevorcarr) (Trevor Carr): agility and hidden orb markers on the minimap and the map, and the reverse engineering behind them.
+- [Unowa001](https://github.com/Unowa001) (Jerrod), `Unowa001/crackdown-recomp` (BSD 3-Clause): keyboard and mouse input, audio hooks, GPU performance, vector math, XMA guards and frame timing work; see [THIRD-PARTY-LICENSES.txt](packaging/licenses/THIRD-PARTY-LICENSES.txt).
+- Reports, logs, diagnoses, fixes and testing on saulob's port: [AhabsStudios](https://github.com/AhabsStudios), [b1enkz](https://github.com/b1enkz), [billyjanko](https://github.com/billyjanko), [ChrisRussell99](https://github.com/ChrisRussell99), [CreeckCo](https://github.com/CreeckCo), [CykaDelik](https://github.com/CykaDelik), [darklinkpower](https://github.com/darklinkpower), [DarkSkyline16](https://github.com/DarkSkyline16), [djultra64](https://github.com/djultra64), [DonatelloEsq](https://github.com/DonatelloEsq), [duberxl](https://github.com/duberxl), [evanft](https://github.com/evanft), [GeneralShrooms](https://github.com/GeneralShrooms), [gthornton080-spec](https://github.com/gthornton080-spec), [hoangmxd](https://github.com/hoangmxd), [JohnDwaynsen](https://github.com/JohnDwaynsen), [lurkser](https://github.com/lurkser), [Mast3rChief117](https://github.com/Mast3rChief117), [Mighty1Tib](https://github.com/Mighty1Tib), [MJM247](https://github.com/MJM247), [Mitchell-Monte](https://github.com/Mitchell-Monte), [Monogonomic](https://github.com/Monogonomic), [MrMixelplik](https://github.com/MrMixelplik), [odracir000](https://github.com/odracir000), [pmcc6100](https://github.com/pmcc6100), [pritomroyreal-cloud](https://github.com/pritomroyreal-cloud), [Pure2k8](https://github.com/Pure2k8), [Qrusher14242](https://github.com/Qrusher14242), [RageGreeny](https://github.com/RageGreeny), [Rahzadan](https://github.com/Rahzadan), [RedHotJoe100](https://github.com/RedHotJoe100), [sandymac](https://github.com/sandymac), [seaneecus](https://github.com/seaneecus), [SebSLF](https://github.com/SebSLF), [Sgierek106](https://github.com/Sgierek106), [smokesjackson420-ctrl](https://github.com/smokesjackson420-ctrl), [sonic123dream](https://github.com/sonic123dream), [Stupacabra](https://github.com/Stupacabra), [syko2k](https://github.com/syko2k), [theraineydaze](https://github.com/theraineydaze), [Timmyboy93](https://github.com/Timmyboy93), [UserGit-2021](https://github.com/UserGit-2021), [viggen66](https://github.com/viggen66), [Witcher1979](https://github.com/Witcher1979), [WNBDEV](https://github.com/WNBDEV), [youdontsay193](https://github.com/youdontsay193).
+
+Missing someone? Open an issue and we will add you.
+
 <!-- title_readme:legal begin af7aa87a -->
 ## Legal and licence
 
