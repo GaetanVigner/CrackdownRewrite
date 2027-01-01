@@ -63,6 +63,22 @@ void TestMetadata() {
   Package other;
   CHECK(Load(BuildPackage(SampleItems(), unflagged), dir.path(), other) == Status::kOk);
   CHECK(other.license_mask() == 0);
+
+  BuildOptions unrestricted;
+  unrestricted.license_bits = 3;
+  unrestricted.license_licensee = ~uint64_t(0);
+  unrestricted.license3_bits = 4;
+  unrestricted.license3_flags = 1;
+  Package open_licence;
+  CHECK(Load(BuildPackage(SampleItems(), unrestricted), dir.path(), open_licence) == Status::kOk);
+  CHECK(open_licence.license_mask() == 7);
+
+  BuildOptions restricted;
+  restricted.license_bits = 1;
+  restricted.license_licensee = 0xFFFFFFFFFFFFFFFEull;
+  Package bound;
+  CHECK(Load(BuildPackage(SampleItems(), restricted), dir.path(), bound) == Status::kOk);
+  CHECK(bound.license_mask() == 0);
 }
 
 void TestExtractionAcrossHashGroups() {

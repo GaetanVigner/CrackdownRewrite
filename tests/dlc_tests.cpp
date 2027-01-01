@@ -48,6 +48,7 @@ BuildOptions FourPlayOptions() {
   BuildOptions options;
   options.display_name = u"Four-Play Pack";
   options.license_bits = 1;
+  options.license_licensee = ~uint64_t(0);  // unrestricted, with zero flags
   return options;
 }
 
@@ -124,7 +125,7 @@ void TestFourPlayInstall() {
   const std::string id = IdOf(bytes);
   CHECK(info.content_id == id && info.pack == DlcPack::kFourPlay && info.verified);
   CHECK(info.display_name == "Four-Play Pack");
-  CHECK(info.license_mask == 0);
+  CHECK(info.license_mask == 1);
 
   const fs::path folder = env.user / kZero / kTitle / "00000002" / id;
   const fs::path header = env.user / kZero / kTitle / "Headers" / "00000002" / (id + ".header");
@@ -137,7 +138,8 @@ void TestFourPlayInstall() {
   CHECK(!fs::exists(env.user / "dlc-install-temp"));
 
   const Bytes h = ReadBytes(header);
-  CHECK(h.size() == 0x148);
+  CHECK(h.size() == 0x148 + 4);
+  CHECK(h[0x148] == 1 && h[0x149] == 0 && h[0x14A] == 0 && h[0x14B] == 0);
   CHECK(h[3] == 1 && h[7] == 2);
   CHECK(h[8] == 0 && h[9] == 'F' && h[10] == 0 && h[11] == 'o');
   CHECK(std::string(reinterpret_cast<const char*>(&h[264]), id.size()) == id);
@@ -145,6 +147,124 @@ void TestFourPlayInstall() {
 
   CHECK(Listing(env.game) == std::set<std::string>{"default.xex"});
   CHECK(ReadBytes(env.game / "default.xex") == (Bytes{1, 2, 3}));
+}
+
+// A header as earlier releases left it, under `id`: the content record of a real install, renamed, then `tail`.
+Bytes PlantHeader(const Env& env, const std::string& id, const Bytes& tail = {}) {
+  const Bytes package = FourPlay();
+  CHECK(env.Install(package).ok());
+  const std::string built_id = IdOf(package);
+  Bytes header = ReadBytes(DlcHeaderPath(env.user, built_id));
+  header.resize(0x148);
+  std::memcpy(&header[264], id.data(), id.size());
+  header.insert(header.end(), tail.begin(), tail.end());
+  fs::remove_all(DlcFolder(env.user) / built_id);
+  fs::remove(DlcHeaderPath(env.user, built_id));
+  fs::create_directories(DlcFolder(env.user) / id);
+  WriteBytes(DlcHeaderPath(env.user, id), header);
+  return header;
+}
+
+// Counts the renames the repair makes, and fails them when asked to.
+FileOps CountingRename(int* renames, bool fail = false) {
+  FileOps ops;
+  ops.rename_attempts = 2;
+  ops.retry_delay = std::chrono::milliseconds(0);
+  ops.rename = [renames, fail](const fs::path& from, const fs::path& to, std::error_code& ec) {
+    ++*renames;
+    if (fail) {
+      ec = std::make_error_code(std::errc::permission_denied);
+      return;
+    }
+    fs::rename(from, to, ec);
+  };
+  return ops;
+}
+
+void TestLicenseRepair() {
+  std::printf("an installed known pack without its licence mask is repaired once\n");
+  for (const content::DlcIdentity& identity : content::kDlcIdentities) {
+    for (const Bytes& tail : {Bytes{}, Bytes{0, 0, 0, 0}, Bytes{0, 0, 0, 0, 9, 8}}) {
+      Env env;
+      const Bytes before = PlantHeader(env, identity.content_id, tail);
+      const fs::path header = DlcHeaderPath(env.user, identity.content_id);
+      Bytes expected = before;
+      expected.resize(std::max<size_t>(expected.size(), 0x148 + 4));
+      expected[0x148] = 1;
+      int renames = 0;
+      CHECK(RepairDlcLicenses(env.user, CountingRename(&renames)) == 1);
+      CHECK(renames == 1);
+      CHECK(ReadBytes(header) == expected);
+      CHECK(RepairDlcLicenses(env.user, CountingRename(&renames)) == 0);
+      CHECK(renames == 1);
+      CHECK(ReadBytes(header) == expected);
+      CHECK(!fs::exists(fs::path(header) += ".tmp"));
+      const std::vector<DlcInfo> listed = ListInstalledDlc(env.user);
+      CHECK(listed.size() == 1 && listed[0].verified && listed[0].license_mask == 1);
+    }
+  }
+}
+
+void TestLicenseRepairLeavesOthers() {
+  std::printf("the licence repair leaves unknown, unverified and unwritable headers alone\n");
+  const std::string id = content::kDlcIdentities[0].content_id;
+  const auto untouched = [](const Env& env, const std::string& content_id, const Bytes& before) {
+    int renames = 0;
+    CHECK(RepairDlcLicenses(env.user, CountingRename(&renames)) == 0);
+    CHECK(renames == 0);
+    CHECK(ReadBytes(DlcHeaderPath(env.user, content_id)) == before);
+  };
+  {
+    // Known by its display name only.
+    Env env;
+    const std::string other = "0123456789ABCDEF0123456789ABCDEF01234567";
+    untouched(env, other, PlantHeader(env, other));
+  }
+  {
+    // The header names another content ID than its folder.
+    Env env;
+    Bytes header = PlantHeader(env, id);
+    header[264] = 'F';
+    WriteBytes(DlcHeaderPath(env.user, id), header);
+    untouched(env, id, header);
+  }
+  {
+    // Another content type.
+    Env env;
+    Bytes header = PlantHeader(env, id);
+    header[7] = 1;
+    WriteBytes(DlcHeaderPath(env.user, id), header);
+    untouched(env, id, header);
+  }
+  {
+    // A partial mask.
+    Env env;
+    untouched(env, id, PlantHeader(env, id, {0, 0}));
+  }
+  {
+    // A mask that is already set.
+    Env env;
+    untouched(env, id, PlantHeader(env, id, {2, 0, 0, 0}));
+  }
+  {
+    Env env;
+    const Bytes before = PlantHeader(env, id);
+    int renames = 0;
+    CHECK(RepairDlcLicenses(env.user, CountingRename(&renames, true)) == 0);
+    CHECK(renames == 2);
+    CHECK(ReadBytes(DlcHeaderPath(env.user, id)) == before);
+    CHECK(!fs::exists(fs::path(DlcHeaderPath(env.user, id)) += ".tmp"));
+  }
+  {
+    // Something other than a file where the temporary file goes.
+    Env env;
+    const Bytes before = PlantHeader(env, id);
+    const fs::path temp = fs::path(DlcHeaderPath(env.user, id)) += ".tmp";
+    fs::create_directories(temp);
+    untouched(env, id, before);
+    CHECK(fs::is_directory(temp));
+  }
+  CHECK(RepairDlcLicenses({}) == 0);
 }
 
 void TestFreeForAllNeedsUpdate() {
@@ -441,7 +561,7 @@ void TestRealPackage(const fs::path& path, const char* expect) {
   CHECK(info.pack == (four_play ? DlcPack::kFourPlay : DlcPack::kFreeForAll));
   CHECK(info.content_id == (four_play ? "E4DDBC100F97B6954B84E82ED807E79B5A4314C0"
                                       : "AA10729E62721B4EAF674486684E31CD9B94AC4F"));
-  CHECK(info.license_mask == (four_play ? 0u : 1u));
+  CHECK(info.license_mask == 1u);
   const std::vector<DlcInfo> listed = ListInstalledDlc(env.user);
   CHECK(listed.size() == 1 && listed[0].verified && listed[0].pack == info.pack);
   std::printf("  %s, content ID %s, licence mask %08X\n", info.display_name.c_str(), info.content_id.c_str(),
@@ -455,6 +575,8 @@ void TestRealPackage(const fs::path& path, const char* expect) {
 int main(int argc, char** argv) {
   TestClassify();
   TestFourPlayInstall();
+  TestLicenseRepair();
+  TestLicenseRepairLeavesOthers();
   TestFreeForAllNeedsUpdate();
   TestRejections();
   TestDamagedAndUnsafe();

@@ -43,6 +43,11 @@ ContentKind KindOfPack(content::DlcPack pack);
 
 std::vector<DlcInfo> ListInstalledDlc(const std::filesystem::path& user_data_root);
 
+// Earlier installs of a known pack can have a header without its licence mask, which makes the game offer to buy it.
+// Writes the catalogue's mask into the header of each verified pack, known by its content ID, whose mask is 0, and
+// changes nothing else. Returns the number of headers rewritten; one that cannot be rewritten is left as it was.
+int RepairDlcLicenses(const std::filesystem::path& user_data_root, const FileOps& ops = {});
+
 // Removes the content folder and the header of one installed pack and nothing else. Only packs that ListInstalledDlc
 // reports as verified are removed. `game_dir` must not be, or be inside, the removed folder.
 ContentResult RemoveDlc(const std::filesystem::path& user_data_root, const std::filesystem::path& game_dir,

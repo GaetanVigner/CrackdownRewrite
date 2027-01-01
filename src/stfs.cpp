@@ -28,6 +28,7 @@ constexpr uint64_t kContentIdOffset = 0x32C;
 constexpr uint64_t kLicenseOffset = 0x22C;
 constexpr size_t kLicenseEntries = 0x10;
 constexpr size_t kLicenseBytes = 0x10;
+constexpr uint8_t kUnrestrictedLicensee[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 constexpr uint64_t kDisplayNameOffset = 0x411;
 constexpr size_t kDisplayNameBytes = 0x100;
 
@@ -147,7 +148,8 @@ uint32_t Package::license_mask() const {
   uint32_t mask = 0;
   for (size_t i = 0; i < kLicenseEntries; ++i) {
     const uint8_t* entry = header_ + kLicenseOffset + i * kLicenseBytes;
-    if (Be32(entry + 12) != 0) {
+    const bool unrestricted = std::memcmp(entry, kUnrestrictedLicensee, sizeof(kUnrestrictedLicensee)) == 0;
+    if (unrestricted || Be32(entry + 12) != 0) {
       mask |= Be32(entry + 8);
     }
   }

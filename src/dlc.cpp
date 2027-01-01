@@ -198,6 +198,50 @@ void ReadVerifiedHeader(const fs::path& path, DlcInfo& info) {
   }
 }
 
+// Sets the mask that follows the content record, through a temporary file so the header is never half written.
+bool RewriteLicenseMask(const fs::path& header, uint32_t license_mask, const FileOps& ops) {
+  constexpr uintmax_t kMaxBytes = 0x1000;
+  std::error_code ec;
+  if (!IsPlainFile(header)) {
+    return false;
+  }
+  const uintmax_t size = fs::file_size(header, ec);
+  // The mask is absent or whole; anything else is not a header this port wrote.
+  if (ec || size > kMaxBytes || (size != kContentHeaderBytes && size < kContentHeaderBytes + 4)) {
+    return false;
+  }
+  Bytes data(static_cast<size_t>(size), 0);
+  std::ifstream in(header, std::ios::binary);
+  in.read(reinterpret_cast<char*>(data.data()), std::streamsize(data.size()));
+  if (size_t(in.gcount()) != data.size()) {
+    return false;
+  }
+  in.close();
+  data.resize(std::max(data.size(), kContentHeaderBytes + 4));
+  for (int i = 0; i < 4; ++i) {
+    data[kContentHeaderBytes + i] = uint8_t(license_mask >> (8 * i));
+  }
+
+  fs::path temp = header;
+  temp += ".tmp";
+  // A leftover file is removed, never written through. Anything else there is not ours to remove.
+  if (!IsAbsentOrPlainFile(temp)) {
+    return false;
+  }
+  fs::remove(temp, ec);
+  if (ec || !IsAbsent(temp)) {
+    return false;
+  }
+  std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+  out.write(reinterpret_cast<const char*>(data.data()), std::streamsize(data.size()));
+  out.close();
+  if (out.fail() || !RenameWithRetry(temp, header, ops, ec)) {
+    fs::remove(temp, ec);
+    return false;
+  }
+  return true;
+}
+
 uint64_t CountFiles(const fs::path& dir) {
   uint64_t count = 0;
   std::error_code ec;
@@ -456,6 +500,31 @@ std::vector<DlcInfo> ListInstalledDlc(const fs::path& user_data_root) {
   std::sort(installed.begin(), installed.end(),
             [](const DlcInfo& a, const DlcInfo& b) { return a.content_id < b.content_id; });
   return installed;
+}
+
+int RepairDlcLicenses(const fs::path& user_data_root, const FileOps& ops) {
+  if (user_data_root.empty()) {
+    return 0;
+  }
+  std::error_code ec;
+  const fs::path root = fs::absolute(user_data_root, ec).lexically_normal();
+  if (ec) {
+    return 0;
+  }
+  int repaired = 0;
+  for (const DlcInfo& info : ListInstalledDlc(root)) {
+    // The pack can also come from the display name, which is not proof enough to grant a licence.
+    const content::DlcIdentity* identity = content::IdentityOf(info.pack);
+    if (!info.verified || info.license_mask != 0 || !identity ||
+        !EqualsIgnoreCase(info.content_id, identity->content_id)) {
+      continue;
+    }
+    const fs::path header = DlcHeaderPath(root, info.content_id);
+    if (!ChainHasLink(root, header.parent_path()) && RewriteLicenseMask(header, identity->license_mask, ops)) {
+      ++repaired;
+    }
+  }
+  return repaired;
 }
 
 ContentResult RemoveDlc(const fs::path& user_data_root, const fs::path& game_dir, const std::string& content_id,

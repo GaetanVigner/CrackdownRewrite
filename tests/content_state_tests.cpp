@@ -101,6 +101,25 @@ void TestFourPlayWithoutUpdate() {
   CHECK(!content::UnsafeContent(snapshot.State()));
 }
 
+void TestSnapshotRepairsTheLicenceMask() {
+  std::printf("reading the content repairs an installed pack that lost its licence mask\n");
+  Env env;
+  CHECK(env.InstallDlcPack(FourPlayPackage(), false));
+  // The built package has its own content ID: move the install to the catalogue's, as a real one is.
+  const std::string built = env.Read().dlc.at(0).content_id;
+  const std::string id = content::kDlcIdentities[0].content_id;
+  Bytes header = ReadBytes(DlcHeaderPath(env.user, built));
+  CHECK(header.size() == 0x148);
+  std::copy(id.begin(), id.end(), header.begin() + 264);
+  fs::rename(DlcFolder(env.user) / built, DlcFolder(env.user) / id);
+  fs::remove(DlcHeaderPath(env.user, built));
+  WriteBytes(DlcHeaderPath(env.user, id), header);
+
+  const ContentSnapshot snapshot = env.Read();
+  const DlcInfo* pack = snapshot.Find(DlcPack::kFourPlay);
+  CHECK(pack != nullptr && pack->license_mask == 1);
+}
+
 void TestFreeForAllFollowsUpdate() {
   std::printf("Free-For-All is enabled once Title Update 6 is usable, and then selects its build\n");
   Env env;
@@ -436,6 +455,7 @@ int main() {
   TestGenericRouting();
   TestNothingInstalled();
   TestFourPlayWithoutUpdate();
+  TestSnapshotRepairsTheLicenceMask();
   TestFreeForAllFollowsUpdate();
   TestUpdateWithoutBuild();
   TestPartialUpdateNotActive();

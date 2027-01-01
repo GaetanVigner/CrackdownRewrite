@@ -25,6 +25,7 @@ struct ContentSnapshot {
   bool Installed(content::DlcPack pack) const;
 };
 
+// Also writes back the licence mask of an installed pack that lost it (RepairDlcLicenses).
 ContentSnapshot ReadContentSnapshot(const std::filesystem::path& user_data_root, bool title_update_build_available,
                                     const TitleUpdateDescriptor& update = TitleUpdate6());
 
